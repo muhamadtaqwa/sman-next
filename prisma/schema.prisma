@@ -1,0 +1,228 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum Role {
+  admin
+  guru
+  siswa
+}
+
+enum Gender {
+  laki_laki @map("laki-laki")
+  perempuan
+}
+
+enum StatusTagihan {
+  menunggu
+  dicicil
+  lunas
+}
+
+enum StatusPresensi {
+  tepat_waktu
+  terlambat
+}
+
+model User {
+  id BigInt @id @default(autoincrement()) @db.UnsignedBigInt
+  username String @unique @db.VarChar(255)
+  password String @db.VarChar(255)
+  role Role
+  remember_token String? @db.VarChar(100)
+  gurus Guru[]
+  siswas Siswa[]
+  logins Login[]
+  sessions NextSession[]
+  created_at DateTime? @default(now()) @db.Timestamp(0)
+  updated_at DateTime? @updatedAt @db.Timestamp(0)
+  @@map("users")
+}
+
+model Guru {
+  id BigInt @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id BigInt @db.UnsignedBigInt
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "gurus_user_id_foreign")
+  nik String? @db.VarChar(255)
+  nama_lengkap String @db.VarChar(255)
+  tempat_lahir String? @db.VarChar(255)
+  tanggal_lahir DateTime? @db.Date
+  jenis_kelamin Gender?
+  alamat String? @db.Text
+  nomor_hp String? @db.VarChar(255)
+  status String @default("aktif") @db.VarChar(255)
+  pendidikan_terakhir String? @db.VarChar(255)
+  status_kepegawaian String? @db.VarChar(255)
+  tanggal_mulai_tugas DateTime? @db.Date
+  presensi PresensiGuru[]
+  rpps Rpp[]
+  created_at DateTime? @default(now()) @db.Timestamp(0)
+  updated_at DateTime? @updatedAt @db.Timestamp(0)
+
+  @@index([user_id], map: "gurus_user_id_foreign")
+  @@map("gurus")
+}
+
+model Siswa {
+  id BigInt @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id BigInt @db.UnsignedBigInt
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "siswas_user_id_foreign")
+  nis String @unique(map: "siswas_nis_unique") @db.VarChar(255)
+  nik String? @db.VarChar(255)
+  nama_lengkap String @db.VarChar(255)
+  tempat_lahir String? @db.VarChar(255)
+  tanggal_lahir DateTime? @db.Date
+  jenis_kelamin Gender?
+  alamat String? @db.Text
+  nomor_hp String? @db.VarChar(255)
+  status String @default("aktif") @db.VarChar(255)
+  desa String? @db.VarChar(255)
+  kecamatan String? @db.VarChar(255)
+  kabupaten String? @db.VarChar(255)
+  provinsi String? @db.VarChar(255)
+  program_studi String? @db.VarChar(255)
+  kelas String? @db.VarChar(255)
+  angkatan String? @db.VarChar(255)
+  nama_ayah String? @db.VarChar(255)
+  nik_ayah String? @db.VarChar(255)
+  pekerjaan_ayah String? @db.VarChar(255)
+  nama_ibu String? @db.VarChar(255)
+  nik_ibu String? @db.VarChar(255)
+  pekerjaan_ibu String? @db.VarChar(255)
+  no_hp_orang_tua String? @db.VarChar(255)
+  qr_code String? @db.VarChar(255)
+  tahun_masuk Int? @db.Year
+  created_at DateTime? @default(now()) @db.Timestamp(0)
+  updated_at DateTime? @updatedAt @db.Timestamp(0)
+
+  @@index([user_id], map: "siswas_user_id_foreign")
+  @@index([status, jenis_kelamin], map: "siswas_status_gender_idx")
+  @@index([nama_lengkap], map: "siswas_nama_lengkap_idx")
+  @@map("siswas")
+}
+
+model Pembayaran {
+  id BigInt @id @default(autoincrement()) @db.UnsignedBigInt
+  nis String @db.VarChar(255)
+  jenis String @db.VarChar(255)
+  nama_pembayaran String @db.VarChar(255)
+  nominal Int
+  status_verifikasi StatusTagihan @default(menunggu)
+  tgl_jatuh_tempo DateTime? @db.Date
+  details PembayaranDetail[]
+  created_at DateTime? @default(now()) @db.Timestamp(0)
+  updated_at DateTime? @updatedAt @db.Timestamp(0)
+  @@index([nis], map: "pembayaran_nis_idx")
+  @@index([jenis], map: "pembayaran_jenis_idx")
+  @@index([status_verifikasi], map: "pembayaran_status_verifikasi_idx")
+  @@index([created_at], map: "pembayaran_created_at_idx")
+  @@map("pembayaran")
+}
+
+model PembayaranDetail {
+  id BigInt @id @default(autoincrement()) @db.UnsignedBigInt
+  pembayaran_id BigInt @db.UnsignedBigInt
+  pembayaran Pembayaran @relation(fields: [pembayaran_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "pembayaran_detail_pembayaran_id_foreign")
+  nominal Int
+  tgl_bayar DateTime @db.Date
+  created_at DateTime? @default(now()) @db.Timestamp(0)
+  updated_at DateTime? @updatedAt @db.Timestamp(0)
+
+  @@index([pembayaran_id], map: "pembayaran_detail_pembayaran_id_foreign")
+  @@map("pembayaran_detail")
+}
+
+model JenisPembayaran {
+  id BigInt @id @default(autoincrement()) @db.UnsignedBigInt
+  nama String @unique(map: "jenis_pembayaran_nama_unique") @db.VarChar(255)
+  created_at DateTime? @default(now()) @db.Timestamp(0)
+  updated_at DateTime? @updatedAt @db.Timestamp(0)
+  @@map("jenis_pembayaran")
+}
+
+model Timeline {
+  id BigInt @id @default(autoincrement()) @db.UnsignedBigInt
+  tanggal DateTime @db.Date
+  waktu DateTime? @db.Time(0)
+  acara String @db.VarChar(255)
+  tempat String? @db.VarChar(255)
+  created_at DateTime? @default(now()) @db.Timestamp(0)
+  updated_at DateTime? @updatedAt @db.Timestamp(0)
+  @@map("timeline")
+}
+
+model Login {
+  id BigInt @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id BigInt @db.UnsignedBigInt
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "logins_user_id_foreign")
+  created_at DateTime? @default(now()) @db.Timestamp(0)
+  updated_at DateTime? @updatedAt @db.Timestamp(0)
+
+  @@index([user_id], map: "logins_user_id_foreign")
+  @@index([created_at], map: "logins_created_at_idx")
+  @@map("logins")
+}
+
+model PresensiGuru {
+  id BigInt @id @default(autoincrement()) @db.UnsignedBigInt
+  guru_id BigInt @db.UnsignedBigInt
+  guru Guru @relation(fields: [guru_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "presensi_guru_guru_id_foreign")
+  tanggal DateTime @db.Date
+  jam_masuk DateTime? @db.Time(0)
+  jam_pulang DateTime? @db.Time(0)
+  status StatusPresensi?
+  jarak Decimal? @db.Decimal(10, 2)
+  created_at DateTime? @default(now()) @db.Timestamp(0)
+  updated_at DateTime? @updatedAt @db.Timestamp(0)
+
+  @@index([guru_id], map: "presensi_guru_guru_id_foreign")
+  @@index([tanggal], map: "presensi_guru_tanggal_idx")
+  @@index([guru_id, tanggal], map: "presensi_guru_guru_tanggal_idx")
+  @@map("presensi_guru")
+}
+
+model PresensiSiswa {
+  id BigInt @id @default(autoincrement()) @db.UnsignedBigInt
+  nis String @db.VarChar(255)
+  kegiatan String @default("kehadiran") @db.VarChar(32)
+  tanggal DateTime @db.Date
+  jam_masuk DateTime @db.Time(0)
+  status StatusPresensi?
+  jarak Decimal? @db.Decimal(10, 2)
+  created_at DateTime? @default(now()) @db.Timestamp(0)
+  updated_at DateTime? @updatedAt @db.Timestamp(0)
+  @@index([tanggal, kegiatan], map: "presensi_siswa_tgl_kegiatan_idx")
+  @@index([nis, tanggal, kegiatan], map: "presensi_siswa_nis_tgl_kegiatan_idx")
+  @@map("presensi_siswa")
+}
+
+model Rpp {
+  id BigInt @id @default(autoincrement()) @db.UnsignedBigInt
+  mata_pelajaran String @db.VarChar(255)
+  guru_id BigInt @db.UnsignedBigInt
+  guru Guru @relation(fields: [guru_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "rpps_guru_id_foreign")
+  file String @db.VarChar(255)
+  created_at DateTime? @default(now()) @db.Timestamp(0)
+  updated_at DateTime? @updatedAt @db.Timestamp(0)
+
+  @@index([guru_id], map: "rpps_guru_id_foreign")
+  @@map("rpps")
+}
+
+model NextSession {
+  token_hash String @id @db.Char(64)
+  user_id BigInt @db.UnsignedBigInt
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  expires_at DateTime @db.DateTime(3)
+  last_activity DateTime @db.DateTime(3)
+
+  @@index([expires_at])
+  @@index([user_id])
+  @@index([last_activity])
+  @@map("next_sessions")
+}

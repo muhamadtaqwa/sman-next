@@ -1,0 +1,84 @@
+import { createHash, randomBytes } from "node:crypto";
+import { cookies } from "next/headers";
+import { compare, hash } from "bcryptjs";
+import { getDb } from "./db";
+import { HttpError } from "./validation";
+
+const cookieName = "sman_session";
+const lifetime = 60 * 60 * 12;
+const cleanupInterval = 10 * 60 * 1000;
+let lastSessionCleanup = 0;
+const digest = (token: string) => createHash("sha256").update(token).digest("hex");
+
+export async function currentSessionHash() {
+  const token = (await cookies()).get(cookieName)?.value;
+  if (!token || !/^[a-f0-9]{64}$/.test(token)) return null;
+  return digest(token);
+}
+
+async function cleanupExpiredSessions() {
+  const nowMs = Date.now();
+  if (nowMs - lastSessionCleanup < cleanupInterval) return;
+  lastSessionCleanup = nowMs;
+  try {
+    await getDb().nextSession.deleteMany({ where: { expires_at: { lte: new Date(nowMs) } } });
+  } catch {
+    lastSessionCleanup = 0;
+  }
+}
+
+const publicFields = {
+  id: true, username: true, role: true,
+  gurus: { take: 1, orderBy: { id: "asc" as const } },
+  siswas: { take: 1, orderBy: { id: "asc" as const } },
+} as const;
+
+export async function currentUser(touch = false) {
+  const token = (await cookies()).get(cookieName)?.value;
+  if (!token || !/^[a-f0-9]{64}$/.test(token)) return null;
+  const db = getDb();
+  const token_hash = digest(token);
+  const session = await db.nextSession.findUnique({
+    where: { token_hash }, include: { user: { select: publicFields } },
+  });
+  const now = new Date();
+  if (!session || session.expires_at <= now) return null;
+  if (touch && now.getTime() - session.last_activity.getTime() >= 60_000) {
+    await db.nextSession.updateMany({ where: { token_hash }, data: { last_activity: now } });
+  }
+  const { gurus, siswas, ...user } = session.user;
+  return { ...user, guru: gurus[0] ?? null, siswa: siswas[0] ?? null };
+}
+
+export type Actor = NonNullable<Awaited<ReturnType<typeof currentUser>>>;
+
+export async function login(username: string, password: string, secure: boolean) {
+  const db = getDb();
+  const user = await db.user.findUnique({ where: { username } });
+  const fallbackHash = "$2b$12$Tp27.P/61CQkbcUR9XgJp.D6dcfKDlupHXXbckLlS5MJgRSW1Z/fa";
+  const valid = await compare(password, (user?.password ?? fallbackHash).replace(/^\$2y\$/, "$2b$"));
+  if (!user || !valid) throw new HttpError(422, "Username atau password salah.", { username: "Username atau password salah." });
+  const jar = await cookies();
+  const oldToken = jar.get(cookieName)?.value;
+  const token = randomBytes(32).toString("hex");
+  const now = new Date();
+  await db.$transaction(async (tx) => {
+    if (oldToken) await tx.nextSession.deleteMany({ where: { token_hash: digest(oldToken) } });
+    await tx.nextSession.create({ data: {
+      token_hash: digest(token), user_id: user.id, last_activity: now,
+      expires_at: new Date(now.getTime() + lifetime * 1000),
+    } });
+    await tx.login.create({ data: { user_id: user.id } });
+  });
+  void cleanupExpiredSessions();
+  jar.set(cookieName, token, { httpOnly: true, sameSite: "lax", secure, path: "/", maxAge: lifetime });
+}
+
+export async function logout() {
+  const jar = await cookies();
+  const token = jar.get(cookieName)?.value;
+  if (token) await getDb().nextSession.deleteMany({ where: { token_hash: digest(token) } });
+  jar.delete(cookieName);
+}
+
+export const passwordHash = (password: string) => hash(password, 12);

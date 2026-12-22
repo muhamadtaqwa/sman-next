@@ -1,0 +1,18 @@
+{
+    "name": "SMAN 13 Semarang",
+    "short_name": "SMAN 13",
+    "description": "Sistem Informasi SMAN 13 Semarang",
+    "start_url": "/",
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#f7f3ff",
+    "theme_color": "#6d28d9",
+    "icons": [
+        {
+            "src": "/images/icon.webp",
+            "sizes": "447x447",
+            "type": "image/webp",
+            "purpose": "any"
+        }
+    ]
+}
