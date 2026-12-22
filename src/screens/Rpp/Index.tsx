@@ -44,26 +44,26 @@ export default function Index() {
             put(`/rpp/${editData.id}`, {
                 onSuccess: () => {
                     closeModal();
-                    toast.success("RPP berhasil diupdate!");
+                    toast.success("Modul Ajar berhasil diupdate!");
                 },
-                onError: () => toast.error("Gagal mengupdate RPP."),
+                onError: () => toast.error("Gagal mengupdate Modul Ajar."),
             });
         } else {
             post("/rpp", {
                 onSuccess: () => {
                     closeModal();
-                    toast.success("RPP berhasil diupload!");
+                    toast.success("Modul Ajar berhasil diupload!");
                 },
-                onError: () => toast.error("Gagal mengupload RPP."),
+                onError: () => toast.error("Gagal mengupload Modul Ajar."),
             });
         }
     };
 
     const handleDelete = (id: string, nama: string) => {
-        if (confirm(`Hapus RPP "${nama}"?`)) {
+        if (confirm(`Hapus Modul Ajar "${nama}"?`)) {
             router.delete(`/rpp/${id}`, {
-                onSuccess: () => toast.success("RPP berhasil dihapus!"),
-                onError: () => toast.error("Gagal menghapus RPP."),
+                onSuccess: () => toast.success("Modul Ajar berhasil dihapus!"),
+                onError: () => toast.error("Gagal menghapus Modul Ajar."),
             });
         }
     };
@@ -75,20 +75,20 @@ export default function Index() {
             <div>
                 <div className="flex items-center justify-between mb-4">
                     <h2 className="text-lg font-bold text-slate-800">
-                        Upload RPP
+                        Modul Ajar
                     </h2>
                     <button
                         onClick={openCreate}
                         className="bg-gradient-to-r from-brand to-brand-highlight text-white px-4 py-2 rounded-2xl text-sm font-semibold shadow-lg hover:scale-[1.02] hover:shadow-xl transition"
                     >
-                        + Upload RPP
+                        + Upload Modul Ajar
                     </button>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {rpps.length === 0 && (
                         <p className="text-center text-slate-400 py-10 md:col-span-2">
-                            Belum ada RPP
+                            Belum ada Modul Ajar
                         </p>
                     )}
                     {rpps.map((rpp) => (
@@ -162,7 +162,7 @@ export default function Index() {
                         ></div>
                         <div className="relative bg-white rounded-[30px] shadow-2xl w-full max-w-md p-6 border border-violet-100">
                             <h3 className="font-semibold text-lg mb-4">
-                                {editData ? "Edit" : "Upload"} RPP
+                                {editData ? "Edit" : "Upload"} Modul Ajar
                             </h3>
                             <form onSubmit={submit} className="space-y-3">
                                 <input

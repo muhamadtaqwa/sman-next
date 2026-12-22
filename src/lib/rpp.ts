@@ -42,12 +42,12 @@ export async function rppAction(actor: Actor, segment: string | undefined, metho
   const rppId = segment ? parse(id, segment) : null;
   const previous = rppId ? await db.rpp.findUniqueOrThrow({ where: { id: rppId } }) : null;
   if (previous && actor.role !== "admin" && previous.guru_id !== actor.guru?.id) {
-    throw new HttpError(403, "Anda tidak memiliki akses ke RPP ini.");
+    throw new HttpError(403, "Anda tidak memiliki akses ke Modul Ajar ini.");
   }
   if (method === "DELETE" && previous) {
     const deleted = await db.rpp.delete({ where: { id: previous.id, file: previous.file } });
     await removeStored(deleted.file);
-    return "RPP berhasil dihapus.";
+    return "Modul Ajar berhasil dihapus.";
   }
   if ((method !== "POST" || previous) && (method !== "PUT" || !previous)) {
     throw new HttpError(404, "Halaman tidak ditemukan.");
@@ -58,7 +58,7 @@ export async function rppAction(actor: Actor, segment: string | undefined, metho
   });
   const { mata_pelajaran, guru_id: requestedGuru, file } = parse(schema, input);
   const guru_id = actor.role === "admin" ? requestedGuru : actor.guru?.id;
-  if (!guru_id) throw new HttpError(422, "Pilih guru untuk RPP.");
+  if (!guru_id) throw new HttpError(422, "Pilih guru untuk Modul Ajar.");
   if (!previous && !file) throw new HttpError(422, "Pilih berkas PDF.", { file: "Pilih berkas PDF." });
   if (actor.role === "admin") {
     const guruExists = await db.guru.findUnique({ where: { id: guru_id }, select: { id: true } });
@@ -89,6 +89,6 @@ export async function rppAction(actor: Actor, segment: string | undefined, metho
     throw error;
   }
   if (previous && storedPath) await removeStored(previous.file);
-  return previous ? "RPP berhasil diperbarui." : "RPP berhasil diunggah.";
+  return previous ? "Modul Ajar berhasil diperbarui." : "Modul Ajar berhasil diunggah.";
 }
 

@@ -11,6 +11,15 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#6d28d9", viewportFit: "cover" };
 
+const themeScript = `try{var t=localStorage.getItem("sman:theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme:dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`;
+
 export default function RootLayout({ children }: { children: ReactNode }) {
-  return <html lang="id"><body className="antialiased">{children}</body></html>;
+  return (
+    <html lang="id" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className="antialiased">{children}</body>
+    </html>
+  );
 }

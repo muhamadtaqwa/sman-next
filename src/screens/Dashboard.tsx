@@ -108,7 +108,7 @@ export default function Dashboard() {
 
     const renderStaffRecap = (chartData: DashboardProps["grafikSiswaAdmin"]) => (
         <>
-            {/* Ringkasan Utama Hari Ini */}
+            {/* 8 Kartu Statistik Utama */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <div className="rounded-2xl border border-violet-100 bg-white p-3 shadow-sm">
                     <p className="text-[11px] text-slate-400">Total Siswa</p>
@@ -125,18 +125,42 @@ export default function Dashboard() {
                 <div className="rounded-2xl border border-violet-100 bg-white p-3 shadow-sm">
                     <p className="text-[11px] text-slate-400">Hadir Hari Ini</p>
                     <div className="mt-1 flex items-baseline gap-1.5">
-                        <p className="text-lg font-bold text-emerald-600">
+                        <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
                             {stats?.hadirHariIni || 0}
                         </p>
-                        <span className="text-[11px] font-semibold text-emerald-600/80">
+                        <span className="text-[11px] font-semibold text-emerald-600/80 dark:text-emerald-400/80">
                             ({stats?.persenHadirHariIni || 0}%)
                         </span>
                     </div>
                 </div>
                 <div className="rounded-2xl border border-violet-100 bg-white p-3 shadow-sm">
                     <p className="text-[11px] text-slate-400">Terlambat Hari Ini</p>
-                    <p className="mt-1 text-lg font-bold text-amber-500">
+                    <p className="mt-1 text-lg font-bold text-amber-600 dark:text-amber-400">
                         {stats?.terlambatHariIni || 0}
+                    </p>
+                </div>
+                <div className="rounded-2xl border border-violet-100 bg-white p-3 shadow-sm">
+                    <p className="text-[11px] text-slate-400">User Aktif</p>
+                    <p className="mt-1 text-lg font-bold text-emerald-600 dark:text-emerald-400">
+                        {stats?.userAktif || 0}
+                    </p>
+                </div>
+                <div className="rounded-2xl border border-violet-100 bg-white p-3 shadow-sm">
+                    <p className="text-[11px] text-slate-400">Total User</p>
+                    <p className="mt-1 text-lg font-bold text-brand">
+                        {stats?.totalUser || 0}
+                    </p>
+                </div>
+                <div className="rounded-2xl border border-violet-100 bg-white p-3 shadow-sm">
+                    <p className="text-[11px] text-slate-400">Kunjungan Hari Ini</p>
+                    <p className="mt-1 text-lg font-bold text-brand">
+                        {stats?.kunjunganHariIni || 0}
+                    </p>
+                </div>
+                <div className="rounded-2xl border border-violet-100 bg-white p-3 shadow-sm">
+                    <p className="text-[11px] text-slate-400">Total Kunjungan</p>
+                    <p className="mt-1 text-lg font-bold text-brand">
+                        {stats?.totalKunjungan || 0}
                     </p>
                 </div>
             </div>
@@ -151,7 +175,7 @@ export default function Dashboard() {
                         href={`/presensi-siswa?kegiatan=${filter.kegiatan}${filter.kelas ? `&kelas=${encodeURIComponent(filter.kelas)}` : ""}`}
                         className="text-[11px] font-semibold text-brand hover:underline"
                     >
-                        Lihat detail →
+                        Detail
                     </Link>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -197,17 +221,17 @@ export default function Dashboard() {
 
             {/* Filter Bar + Grafik Mingguan */}
             <div className="rounded-2xl border border-violet-100 bg-white p-4 shadow-sm">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                <div className="flex flex-col gap-2 mb-3">
                     <h2 className="text-sm font-bold text-slate-700">
                         Grafik {filter.kegiatanLabel} Minggu Ini
                         {filter.kelas ? ` • ${filter.kelas === "X" || filter.kelas === "XI" || filter.kelas === "XII" ? `Kelas ${filter.kelas}` : filter.kelas}` : ""}
                     </h2>
-                    <div className="flex gap-2">
+                    <div className="grid grid-cols-2 gap-2 w-full">
                         <select
                             aria-label="Filter kegiatan grafik"
                             value={filter.kegiatan}
                             onChange={(e) => updateFilter({ kegiatan: e.target.value })}
-                            className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 outline-none focus:border-brand"
+                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 outline-none focus:border-brand"
                         >
                             {rekapKegiatanHariIni.map((item) => (
                                 <option key={item.code} value={item.code}>
@@ -219,7 +243,7 @@ export default function Dashboard() {
                             aria-label="Filter kelas grafik"
                             value={filter.kelas}
                             onChange={(e) => updateFilter({ kelas: e.target.value })}
-                            className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 outline-none focus:border-brand"
+                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 outline-none focus:border-brand"
                         >
                             <option value="">Semua Kelas</option>
                             <option value="X">Semua Kelas X</option>
@@ -238,7 +262,15 @@ export default function Dashboard() {
                         <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                         <XAxis dataKey="hari" tick={{ fontSize: 11 }} />
                         <Tooltip />
-                        <Legend />
+                        <Legend
+                            wrapperStyle={{ fontSize: "11px" }}
+                            iconSize={9}
+                            formatter={(value) => (
+                                <span style={{ fontSize: "11px", lineHeight: 1 }}>
+                                    {value}
+                                </span>
+                            )}
+                        />
                         <Bar dataKey="hadir" name="Hadir" fill="#10b981" radius={[4, 4, 0, 0]} />
                         <Bar dataKey="tidak" name="Belum" fill="#ef4444" radius={[4, 4, 0, 0]} />
                     </BarChart>
@@ -247,11 +279,11 @@ export default function Dashboard() {
 
             {/* Rekap Per Kelas Hari Ini */}
             <div className="rounded-2xl border border-violet-100 bg-white p-4 shadow-sm">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                <div className="flex flex-col gap-2 mb-3">
                     <h2 className="text-sm font-bold text-slate-700">
                         Rekap Per Kelas — {filter.kegiatanLabel}
                     </h2>
-                    <div className="flex items-center gap-2 flex-wrap">
+                    <div className="flex items-center justify-between gap-2 w-full flex-wrap">
                         {!filter.kelas && (
                             <div className="flex bg-slate-100 rounded-full p-0.5 text-[11px]">
                                 {(["Semua", "X", "XI", "XII"] as const).map((t) => (
@@ -273,7 +305,7 @@ export default function Dashboard() {
                         <button
                             type="button"
                             onClick={() => setSortLowest((v) => !v)}
-                            className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:border-violet-300"
+                            className="ml-auto rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:border-violet-300"
                         >
                             {sortLowest ? "Urut: % Terendah" : "Urut: Nama Kelas"}
                         </button>
@@ -326,6 +358,35 @@ export default function Dashboard() {
                     </div>
                 )}
             </div>
+
+            {/* Aktivitas Terbaru */}
+            <div className="rounded-2xl border border-violet-100 bg-white p-4 shadow-sm">
+                <h2 className="text-sm font-bold text-slate-700 mb-2">
+                    Aktivitas Terbaru
+                </h2>
+                <div className="space-y-2">
+                    {(!aktivitas || aktivitas.length === 0) && (
+                        <p className="text-xs text-slate-400">
+                            Belum ada aktivitas
+                        </p>
+                    )}
+                    {aktivitas &&
+                        aktivitas.map((item, i) => (
+                            <div
+                                key={i}
+                                className="flex items-center justify-between text-xs text-slate-600"
+                            >
+                                <div className="flex items-center gap-2">
+                                    <div className="w-1.5 h-1.5 rounded-full bg-brand shrink-0"></div>
+                                    {item.teks}
+                                </div>
+                                <span className="text-slate-400 text-[10px] shrink-0 ml-2">
+                                    {item.waktu}
+                                </span>
+                            </div>
+                        ))}
+                </div>
+            </div>
         </>
     );
 
@@ -347,7 +408,7 @@ export default function Dashboard() {
                 {/* Header */}
                 <div className="rounded-2xl bg-gradient-to-r from-brand to-brand-highlight p-4 text-white shadow-lg">
                     <h1 className="text-lg font-bold">
-                        Assalamu'alaikum, {nama}
+                        Halo, {nama}
                     </h1>
                     <p className="text-xs text-white/70 mt-0.5">
                         Selamat datang di SMAN 13 Semarang
@@ -363,93 +424,8 @@ export default function Dashboard() {
                     </div>
                 </div>
 
-                {/* ========== ADMIN ========== */}
-                {user.role === "admin" && (
-                    <>
-                        {renderStaffRecap(grafikSiswaAdmin)}
-
-                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-                            <div className="rounded-2xl border border-violet-100 bg-white p-3 shadow-sm">
-                                <p className="text-[11px] text-slate-400">
-                                    Total Guru
-                                </p>
-                                <p className="mt-1 text-lg font-bold text-brand">
-                                    {stats?.totalGuru || 0}
-                                </p>
-                            </div>
-                            <div className="rounded-2xl border border-violet-100 bg-white p-3 shadow-sm">
-                                <p className="text-[11px] text-slate-400">
-                                    Belum Bayar
-                                </p>
-                                <p className="mt-1 text-lg font-bold text-orange-500">
-                                    {stats?.totalBelumBayar || 0}
-                                </p>
-                            </div>
-                            <div className="rounded-2xl border border-violet-100 bg-white p-3 shadow-sm">
-                                <p className="text-[11px] text-slate-400">
-                                    Sudah Bayar
-                                </p>
-                                <p className="mt-1 text-lg font-bold text-emerald-500">
-                                    {stats?.totalSudahBayar || 0}
-                                </p>
-                            </div>
-                            <div className="rounded-2xl border border-violet-100 bg-white p-3 shadow-sm">
-                                <p className="text-[11px] text-slate-400">
-                                    User Aktif
-                                </p>
-                                <p className="mt-1 text-lg font-bold text-indigo-500">
-                                    {stats?.userAktif || 0}
-                                </p>
-                            </div>
-                            <div className="rounded-2xl border border-violet-100 bg-white p-3 shadow-sm">
-                                <p className="text-[11px] text-slate-400">
-                                    Kunjungan Hari Ini
-                                </p>
-                                <p className="mt-1 text-lg font-bold text-amber-600">
-                                    {stats?.kunjunganHariIni || 0}
-                                </p>
-                            </div>
-                            <div className="rounded-2xl border border-violet-100 bg-white p-3 shadow-sm">
-                                <p className="text-[11px] text-slate-400">
-                                    Total Kunjungan
-                                </p>
-                                <p className="mt-1 text-lg font-bold text-pink-500">
-                                    {stats?.totalKunjungan || 0}
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="rounded-2xl border border-violet-100 bg-white p-4 shadow-sm">
-                            <h2 className="text-sm font-bold text-slate-700 mb-2">
-                                Aktivitas Terbaru
-                            </h2>
-                            <div className="space-y-2">
-                                {(!aktivitas || aktivitas.length === 0) && (
-                                    <p className="text-xs text-slate-400">
-                                        Belum ada aktivitas
-                                    </p>
-                                )}
-                                {aktivitas &&
-                                    aktivitas.map((item, i) => (
-                                        <div
-                                            key={i}
-                                            className="flex items-center justify-between text-xs text-slate-600"
-                                        >
-                                            <div className="flex items-center gap-2">
-                                                <div className="w-1.5 h-1.5 rounded-full bg-brand shrink-0"></div>
-                                                {item.teks}
-                                            </div>
-                                            <span className="text-slate-400 text-[10px] shrink-0 ml-2">
-                                                {item.waktu}
-                                            </span>
-                                        </div>
-                                    ))}
-                            </div>
-                        </div>
-                    </>
-                )}
-
-                {/* ========== GURU ========== */}
+                {/* ========== ADMIN & GURU ========== */}
+                {user.role === "admin" && renderStaffRecap(grafikSiswaAdmin)}
                 {user.role === "guru" && renderStaffRecap(grafikPresensi)}
 
                 {/* ========== SISWA ========== */}
@@ -499,7 +475,15 @@ export default function Dashboard() {
                                         tick={{ fontSize: 11 }}
                                     />
                                     <Tooltip />
-                                    <Legend />
+                                    <Legend
+                            wrapperStyle={{ fontSize: "11px" }}
+                            iconSize={9}
+                            formatter={(value) => (
+                                <span style={{ fontSize: "11px", lineHeight: 1 }}>
+                                    {value}
+                                </span>
+                            )}
+                        />
                                     <Bar
                                         dataKey="hadir"
                                         fill="#10b981"

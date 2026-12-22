@@ -62,12 +62,12 @@ export async function dashboard(actor: Actor, query: Record<string, string> = {}
     db.siswa.groupBy({ by: ["jenis_kelamin"], where: { status: "aktif" }, _count: true }),
     db.guru.count(),
     admin ? db.pembayaran.groupBy({ by: ["status_verifikasi"], _count: true }) : [],
-    admin ? db.nextSession.count({ where: {
+    staff ? db.nextSession.count({ where: {
       last_activity: { gte: new Date(Date.now() - 300_000) }, expires_at: { gt: new Date() },
     } }) : 0,
-    admin ? db.user.count() : 0,
-    admin ? db.login.count({ where: { created_at: { gte: jakartaMidnight, lt: shiftDate(jakartaMidnight, 1) } } }) : 0,
-    admin ? db.login.count() : 0,
+    staff ? db.user.count() : 0,
+    staff ? db.login.count({ where: { created_at: { gte: jakartaMidnight, lt: shiftDate(jakartaMidnight, 1) } } }) : 0,
+    staff ? db.login.count() : 0,
     actor.siswa ? db.presensiSiswa.findMany({
       where: { nis: actor.siswa.nis, tanggal: month, kegiatan: "kehadiran" }, select: { tanggal: true },
     }) : [],
@@ -75,7 +75,7 @@ export async function dashboard(actor: Actor, query: Record<string, string> = {}
       take: 10, orderBy: { created_at: "desc" },
       select: { nis: true, jenis: true, created_at: true },
     }) : [],
-    admin ? db.login.findMany({ take: 10, orderBy: { created_at: "desc" }, include: {
+    staff ? db.login.findMany({ take: 10, orderBy: { created_at: "desc" }, include: {
       user: { select: {
         username: true, role: true,
         gurus: { take: 1, select: { nama_lengkap: true } },

@@ -4,6 +4,7 @@ import type { LucideIcon } from "lucide-react";
 import { useState, useEffect } from "react";
 import { usePage, Link, router } from "@/lib/navigation";
 import { Toaster } from "react-hot-toast";
+import { ThemeToggle } from "@/components/theme-toggle";
 import {
     Home,
     QrCode,
@@ -61,6 +62,12 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             icon: CalendarDays,
             roles: ["admin", "guru", "siswa"],
         },
+        {
+            label: "Presensi Siswa",
+            path: "/presensi-siswa",
+            icon: ClipboardCheck,
+            roles: ["admin", "guru"],
+        },
     ];
 
     const menuData = [
@@ -72,7 +79,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         },
         { label: "Guru", path: "/guru", icon: Users, roles: ["admin"] },
         {
-            label: "Upload RPP",
+            label: "Modul Ajar",
             path: "/rpp",
             icon: FileText,
             roles: ["admin", "guru"],
@@ -87,15 +94,6 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             roles: ["admin"],
         },
         { label: "Rekap", path: "/rekap", icon: ChartBar, roles: ["admin"] },
-    ];
-
-    const menuKegiatan = [
-        {
-            label: "Presensi Siswa",
-            path: "/presensi-siswa",
-            icon: ClipboardCheck,
-            roles: ["admin", "guru"],
-        },
     ];
 
     const menuLainnya = [
@@ -114,7 +112,6 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         { title: "Utama", items: filterMenu(menuUtama) },
         { title: "Data", items: filterMenu(menuData) },
         { title: "Keuangan", items: filterMenu(menuKeuangan) },
-        { title: "Kegiatan", items: filterMenu(menuKegiatan) },
         { title: "Lainnya", items: filterMenu(menuLainnya) },
     ].filter((group) => group.items.length > 0);
 
@@ -176,6 +173,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                     <span className="text-[11px] font-semibold text-white/90 mt-0.5 tracking-wide">
                         SMAN 13 Semarang
                     </span>
+                    <ThemeToggle variant="mobile-header" />
                 </div>
             </header>
 
@@ -223,6 +221,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                                 ))}
                             </div>
                         ))}
+                        <ThemeToggle variant="sidebar" />
                         <button
                             onClick={handleLogout}
                             className="w-full flex items-center gap-3 px-3 py-1 rounded-xl text-sm text-red-500 font-medium hover:bg-red-50"
@@ -277,6 +276,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                             ))}
                         </div>
                     ))}
+                    <ThemeToggle variant="sidebar" collapsed={sidebarCollapsed} />
                     <button
                         onClick={handleLogout}
                         className={`w-full text-red-500 text-xs font-medium hover:bg-red-50 rounded-xl px-3 py-1 ${sidebarCollapsed ? "justify-center flex" : "text-left flex items-center gap-3"}`}

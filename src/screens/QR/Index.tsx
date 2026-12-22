@@ -49,6 +49,7 @@ export default function Index() {
     const [scanning, setScanning] = useState(false);
     const [sending, setSending] = useState(false);
     const [manualNis, setManualNis] = useState("");
+    const [selectedKelas, setSelectedKelas] = useState("");
     const [selectedActivity, setSelectedActivity] = useState<"auto" | ActivityCode>("auto");
     const [showActivityPicker, setShowActivityPicker] = useState(false);
     const [clock, setClock] = useState<{ date: string; time: string } | null>(null);
@@ -128,23 +129,26 @@ export default function Index() {
                 (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
             if (!Audio) return;
             const ctx = new Audio();
+            const now = ctx.currentTime;
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(1250, now);
+            osc.frequency.setValueAtTime(1650, now + 0.11);
+            gain.gain.setValueAtTime(0.9, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
             osc.connect(gain);
             gain.connect(ctx.destination);
-            osc.frequency.value = 1200;
-            gain.gain.value = 0.1;
-            osc.start();
+            osc.start(now);
+            osc.stop(now + 0.32);
             if (beepTimerRef.current) clearTimeout(beepTimerRef.current);
-            if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
             beepTimerRef.current = setTimeout(() => {
                 try {
-                    osc.stop();
                     void ctx.close();
                 } catch {
                     // ignore closed AudioContext
                 }
-            }, 250);
+            }, 380);
         } catch {
             // Audio tidak didukung
         }
@@ -242,6 +246,17 @@ export default function Index() {
             startingRef.current = false;
         }
     };
+
+    const kelasOptions = [...new Set(daftarSiswa.map((s) => s.kelas ?? "").filter(Boolean))].sort(
+        (a, b) => {
+            const rank = (k: string) => (k.startsWith("XII ") ? 3 : k.startsWith("XI ") ? 2 : k.startsWith("X ") ? 1 : 4);
+            const diff = rank(a) - rank(b);
+            return diff !== 0 ? diff : a.localeCompare(b, "id", { numeric: true });
+        },
+    );
+    const filteredSiswa = selectedKelas
+        ? daftarSiswa.filter((s) => s.kelas === selectedKelas)
+        : daftarSiswa;
 
     const handleManualSubmit = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -413,7 +428,7 @@ export default function Index() {
                                 <>
                                     <div
                                         ref={qrRef}
-                                        className="bg-white rounded-2xl p-4 inline-block border border-violet-100 shadow-lg"
+                                        className="qr-surface bg-white rounded-2xl p-4 inline-block border border-violet-100 shadow-lg"
                                     >
                                         <QRCodeSVG
                                             value={qrValue}
@@ -600,28 +615,61 @@ export default function Index() {
 
                                 <form onSubmit={handleManualSubmit} className="space-y-3 text-left">
                                     {daftarSiswa.length > 0 && (
-                                        <div>
-                                            <label
-                                                htmlFor="pilih-siswa-manual"
-                                                className="block text-[11px] font-medium text-slate-500 mb-1"
-                                            >
-                                                Pilih Siswa
-                                            </label>
-                                            <select
-                                                id="pilih-siswa-manual"
-                                                value={daftarSiswa.some((s) => s.nis === manualNis) ? manualNis : ""}
-                                                onChange={(e) => setManualNis(e.target.value)}
-                                                className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-violet-100"
-                                            >
-                                                <option value="">-- Pilih siswa --</option>
-                                                {daftarSiswa.map((s) => (
-                                                    <option key={s.nis} value={s.nis}>
-                                                        {s.nama_lengkap} ({s.nis}
-                                                        {s.kelas ? ` • ${s.kelas}` : ""})
-                                                    </option>
-                                                ))}
-                                            </select>
-                                        </div>
+                                        <>
+                                            {kelasOptions.length > 0 && (
+                                                <div>
+                                                    <label
+                                                        htmlFor="pilih-kelas-manual"
+                                                        className="block text-[11px] font-medium text-slate-500 mb-1"
+                                                    >
+                                                        Pilih Kelas
+                                                    </label>
+                                                    <select
+                                                        id="pilih-kelas-manual"
+                                                        value={selectedKelas}
+                                                        onChange={(e) => {
+                                                            const next = e.target.value;
+                                                            setSelectedKelas(next);
+                                                            if (next && manualNis && !daftarSiswa.some((s) => s.nis === manualNis && s.kelas === next)) {
+                                                                setManualNis("");
+                                                            }
+                                                        }}
+                                                        className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-violet-100"
+                                                    >
+                                                        <option value="">-- Semua Kelas --</option>
+                                                        {kelasOptions.map((k) => (
+                                                            <option key={k} value={k}>
+                                                                {k}
+                                                            </option>
+                                                        ))}
+                                                    </select>
+                                                </div>
+                                            )}
+
+                                            <div>
+                                                <label
+                                                    htmlFor="pilih-siswa-manual"
+                                                    className="block text-[11px] font-medium text-slate-500 mb-1"
+                                                >
+                                                    Pilih Siswa
+                                                    {selectedKelas ? ` (${filteredSiswa.length} siswa)` : ""}
+                                                </label>
+                                                <select
+                                                    id="pilih-siswa-manual"
+                                                    value={filteredSiswa.some((s) => s.nis === manualNis) ? manualNis : ""}
+                                                    onChange={(e) => setManualNis(e.target.value)}
+                                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-violet-100"
+                                                >
+                                                    <option value="">-- Pilih siswa --</option>
+                                                    {filteredSiswa.map((s) => (
+                                                        <option key={s.nis} value={s.nis}>
+                                                            {s.nama_lengkap} ({s.nis}
+                                                            {!selectedKelas && s.kelas ? ` • ${s.kelas}` : ""})
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            </div>
+                                        </>
                                     )}
 
                                     <div>
