@@ -60,7 +60,7 @@ export default function QrView({
     const scannerRef = useRef<Html5Qrcode | null>(null);
     const startingRef = useRef(false);
     const mountedRef = useRef(true);
-    const beepTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const audioCtxRef = useRef<AudioContext | null>(null);
     const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const scanCooldownRef = useRef<{ key: string; at: number } | null>(null);
     const qrRef = useRef<HTMLDivElement>(null);
@@ -114,8 +114,12 @@ export default function QrView({
         mountedRef.current = true;
         return () => {
             mountedRef.current = false;
-            if (beepTimerRef.current) clearTimeout(beepTimerRef.current);
             if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+            if (audioCtxRef.current) {
+                const ctx = audioCtxRef.current;
+                audioCtxRef.current = null;
+                void ctx.close().catch(() => {});
+            }
             const scanner = scannerRef.current;
             scannerRef.current = null;
             void safeStopScanner(scanner);
@@ -127,7 +131,11 @@ export default function QrView({
             const Audio = window.AudioContext ||
                 (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
             if (!Audio) return;
-            const ctx = new Audio();
+            if (!audioCtxRef.current || audioCtxRef.current.state === "closed") {
+                audioCtxRef.current = new Audio();
+            }
+            const ctx = audioCtxRef.current;
+            if (ctx.state === "suspended") void ctx.resume().catch(() => {});
             const now = ctx.currentTime;
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
@@ -140,14 +148,6 @@ export default function QrView({
             gain.connect(ctx.destination);
             osc.start(now);
             osc.stop(now + 0.32);
-            if (beepTimerRef.current) clearTimeout(beepTimerRef.current);
-            beepTimerRef.current = setTimeout(() => {
-                try {
-                    void ctx.close();
-                } catch {
-                    // ignore closed AudioContext
-                }
-            }, 380);
         } catch {
             // Audio tidak didukung
         }
