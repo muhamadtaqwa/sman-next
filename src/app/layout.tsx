@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     ],
     apple: [{ url: "/images/icon-180.png", sizes: "180x180", type: "image/png" }],
   },
-  appleWebApp: { title: "SMAN 13", capable: true },
+  appleWebApp: { title: "SMAN 13 Semarang", capable: true },
 };
 
 export const viewport: Viewport = { themeColor: "#6d28d9", viewportFit: "cover" };
