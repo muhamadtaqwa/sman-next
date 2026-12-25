@@ -1,0 +1,70 @@
+name: Build and Deploy SMAN Next
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-sman-next
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build Next.js application
+        env:
+          DATABASE_URL: "mysql://build:build@127.0.0.1:3306/sman_next"
+          APP_ORIGIN: "https://sman.sms.web.id"
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: npm run build
+
+      - name: Prune devDependencies
+        run: npm prune --omit=dev
+
+      - name: Package build artifact
+        run: |
+          tar -czf /tmp/sman-next-build.tar.gz \
+            .next \
+            node_modules \
+            public \
+            prisma \
+            src/generated \
+            package.json \
+            package-lock.json \
+            next.config.ts \
+            prisma.config.ts
+
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v3
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
+      - name: Deploy to VPS
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new /tmp/sman-next-build.tar.gz kenzo@100.99.99.3:/var/tmp/sman-next-build.tar.gz
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new kenzo@100.99.99.3 "sudo /usr/local/bin/deploy-sman-next"
+          rm -f ~/.ssh/deploy_key /tmp/sman-next-build.tar.gz
