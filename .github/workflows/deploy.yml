@@ -59,34 +59,12 @@ jobs:
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
 
-          LOCAL_HASH=$(sha256sum package-lock.json | awk '{print $1}')
-          REMOTE_HASH=$(ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new kenzo@100.99.99.3 "cat /var/lib/sman-next-lock.sha256 2>/dev/null || true")
-
-          if [ "$LOCAL_HASH" = "$REMOTE_HASH" ] && [ -n "$REMOTE_HASH" ]; then
-            echo "Fast deploy: package-lock.json unchanged — skipping node_modules upload."
-            tar --exclude='.next/cache' -czf /tmp/sman-next-build.tar.gz \
-              .next \
-              public \
-              prisma \
-              src/generated \
-              package.json \
-              package-lock.json \
-              next.config.ts \
-              prisma.config.ts
-          else
-            echo "Full deploy: package-lock.json changed — pruning and including node_modules."
-            npm prune --omit=dev
-            tar --exclude='.next/cache' -czf /tmp/sman-next-build.tar.gz \
-              .next \
-              node_modules \
-              public \
-              prisma \
-              src/generated \
-              package.json \
-              package-lock.json \
-              next.config.ts \
-              prisma.config.ts
-          fi
+          rm -f .next/standalone/.env .next/standalone/.env.production
+          rm -rf .next/standalone/.next/static .next/standalone/public .next/standalone/prisma
+          cp -r .next/static .next/standalone/.next/static
+          cp -r public .next/standalone/public
+          cp -r prisma .next/standalone/prisma
+          tar -czf /tmp/sman-next-build.tar.gz -C .next/standalone .
 
           ls -lh /tmp/sman-next-build.tar.gz
           scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new /tmp/sman-next-build.tar.gz kenzo@100.99.99.3:/var/tmp/sman-next-build.tar.gz
