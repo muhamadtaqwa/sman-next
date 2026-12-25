@@ -5,6 +5,8 @@ import { dashboard } from "./dashboard";
 import { billing, pageNumber, pagination, recap } from "./finance";
 import { allow, jakarta, sqlDate, dateString } from "./validation";
 
+export type RawSearchParams = Promise<Record<string, string | string[] | undefined>>;
+
 const dateFields = new Set(["tanggal", "tanggal_lahir", "tanggal_mulai_tugas", "tgl_bayar", "tgl_jatuh_tempo", "terakhir_hadir"]);
 const timeFields = new Set(["jam_masuk", "jam_pulang", "waktu"]);
 
@@ -19,11 +21,13 @@ export function toClient<T = Record<string, unknown>>(data: unknown): T {
   })) as T;
 }
 
-export const pages = [
-  "", "login", "siswa", "guru", "pembayaran", "presensi-siswa", "qr",
-  "rekap", "rekap/siswa", "rekap/spp", "rekap/buku", "profil", "timeline", "rpp",
-] as const;
-export type PageName = typeof pages[number];
+export function normalizeQuery(searchParams: Record<string, string | string[] | undefined>): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(searchParams).flatMap(([key, value]) =>
+      typeof value === "string" ? [[key, value.slice(0, 255)]] : [],
+    ),
+  );
+}
 
 function sortClasses(a: string, b: string) {
   const rank = (k: string) => (k.startsWith("XII ") ? 3 : k.startsWith("XI ") ? 2 : k.startsWith("X ") ? 1 : 4);
@@ -31,7 +35,8 @@ function sortClasses(a: string, b: string) {
   return diff !== 0 ? diff : a.localeCompare(b, "id", { numeric: true });
 }
 
-async function students(query: Record<string, string>, recapOnly: boolean) {
+export async function loadStudents(actor: Actor, query: Record<string, string>, recapOnly: boolean) {
+  allow(actor, "admin");
   const db = getDb();
   const page = pageNumber(query);
   const search = query.search;
@@ -84,65 +89,73 @@ async function students(query: Record<string, string>, recapOnly: boolean) {
   };
 }
 
-export async function loadPage(page: PageName, actor: Actor, query: Record<string, string>) {
+export const loadDashboard = (actor: Actor, query: Record<string, string>) => dashboard(actor, query);
+
+export async function loadGurus(actor: Actor) {
+  allow(actor, "admin");
+  const gurus = await getDb().guru.findMany({
+    orderBy: { nama_lengkap: "asc" },
+    take: 500,
+    include: { user: { select: { id: true, username: true, role: true } } },
+  });
+  return { gurus };
+}
+
+export async function loadBilling(actor: Actor, query: Record<string, string>) {
+  allow(actor, "admin");
+  return billing(query);
+}
+
+export const loadStudentAttendance = (actor: Actor, query: Record<string, string>) =>
+  studentAttendance(actor, query);
+
+export async function loadQr(actor: Actor) {
+  const [presensiKegiatanHariIni, daftarSiswa] = await Promise.all([
+    todayStudentActivities(actor),
+    actor.role === "siswa" ? [] : getDb().siswa.findMany({
+      where: { status: "aktif" },
+      orderBy: { nama_lengkap: "asc" },
+      select: { nis: true, nama_lengkap: true, kelas: true },
+      take: 1000,
+    }),
+  ]);
+  const now = jakarta();
+  return {
+    presensiKegiatanHariIni,
+    daftarSiswa,
+    serverDate: now.date,
+    qrValue: actor.role === "siswa" ? (actor.siswa?.qr_code || actor.siswa?.nis || null) : null,
+  };
+}
+
+export async function loadRecap(actor: Actor, jenis?: "SPP" | "Buku") {
+  allow(actor, "admin");
+  return recap(jenis);
+}
+
+export const loadProfil = (actor: Actor) => ({ user: actor });
+
+export async function loadTimeline() {
+  const today = sqlDate(jakarta().date);
+  const timeline = await getDb().timeline.findMany({
+    orderBy: [{ tanggal: "asc" }, { waktu: "asc" }],
+    take: 500,
+  });
+  timeline.sort((a, b) => Number(a.tanggal < today) - Number(b.tanggal < today));
+  return { timeline };
+}
+
+export async function loadRpp(actor: Actor) {
+  allow(actor, "admin", "guru");
   const db = getDb();
-  switch (page) {
-    case "": return dashboard(actor, query);
-    case "siswa": allow(actor, "admin"); return students(query, false);
-    case "guru":
-      allow(actor, "admin");
-      return { gurus: await db.guru.findMany({
-        orderBy: { nama_lengkap: "asc" },
-        take: 500,
-        include: { user: { select: { id: true, username: true, role: true } } },
-      }) };
-    case "pembayaran": allow(actor, "admin"); return billing(query);
-    case "presensi-siswa": return studentAttendance(actor, query);
-    case "qr": {
-      const [presensiKegiatanHariIni, daftarSiswa] = await Promise.all([
-        todayStudentActivities(actor),
-        actor.role === "siswa" ? [] : db.siswa.findMany({
-          where: { status: "aktif" },
-          orderBy: { nama_lengkap: "asc" },
-          select: { nis: true, nama_lengkap: true, kelas: true },
-          take: 1000,
-        }),
-      ]);
-      const now = jakarta();
-      return {
-        presensiKegiatanHariIni,
-        daftarSiswa,
-        serverDate: now.date,
-        qrValue: actor.role === "siswa" ? (actor.siswa?.qr_code || actor.siswa?.nis || null) : null,
-      };
-    }
-    case "rekap": allow(actor, "admin"); return recap();
-    case "rekap/siswa": allow(actor, "admin"); return students(query, true);
-    case "rekap/spp": allow(actor, "admin"); return recap("SPP");
-    case "rekap/buku": allow(actor, "admin"); return recap("Buku");
-    case "profil": return { user: actor };
-    case "timeline": {
-      const today = sqlDate(jakarta().date);
-      const timeline = await db.timeline.findMany({
-        orderBy: [{ tanggal: "asc" }, { waktu: "asc" }],
-        take: 500,
-      });
-      timeline.sort((a, b) => Number(a.tanggal < today) - Number(b.tanggal < today));
-      return { timeline };
-    }
-    case "rpp": {
-      allow(actor, "admin", "guru");
-      const [rpps, gurus] = await Promise.all([
-        db.rpp.findMany({ orderBy: { created_at: "desc" }, take: 500, include: {
-          guru: { select: { id: true, nama_lengkap: true } },
-        } }),
-        actor.role === "admin" ? db.guru.findMany({
-          where: { status: "aktif" }, orderBy: { nama_lengkap: "asc" },
-          select: { id: true, nama_lengkap: true },
-        }) : [],
-      ]);
-      return { rpps, gurus, isAdmin: actor.role === "admin", isGuru: actor.role === "guru", myGuruId: actor.guru?.id ?? null };
-    }
-    case "login": return {};
-  }
+  const [rpps, gurus] = await Promise.all([
+    db.rpp.findMany({ orderBy: { created_at: "desc" }, take: 500, include: {
+      guru: { select: { id: true, nama_lengkap: true } },
+    } }),
+    actor.role === "admin" ? db.guru.findMany({
+      where: { status: "aktif" }, orderBy: { nama_lengkap: "asc" },
+      select: { id: true, nama_lengkap: true },
+    }) : [],
+  ]);
+  return { rpps, gurus, isAdmin: actor.role === "admin", isGuru: actor.role === "guru", myGuruId: actor.guru?.id ?? null };
 }

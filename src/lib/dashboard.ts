@@ -44,30 +44,37 @@ export async function dashboard(actor: Actor, query: Record<string, string> = {}
   const selectedKelas = (query.kelas ?? "").trim().slice(0, 32);
 
   const [
-    siswaByGender,
-    guruCount,
-    pembayaranByStatus,
+    siswaTotalRows,
+    siswaCountOnly,
     userAktif,
     totalUser,
-    kunjunganHariIni,
-    totalKunjungan,
+    loginStatsRows,
     monthlyStudent,
     payments,
     logins,
     todayByActivityRows,
-    classTotalsRows,
     todayByClassRows,
     weeklyFilteredRows,
   ] = await Promise.all([
-    db.siswa.groupBy({ by: ["jenis_kelamin"], where: { status: "aktif" }, _count: true }),
-    db.guru.count(),
-    admin ? db.pembayaran.groupBy({ by: ["status_verifikasi"], _count: true }) : [],
+    staff ? db.$queryRaw<Array<{ kelas: string; total: bigint | number | string; putra: bigint | number | string; putri: bigint | number | string }>>`
+      SELECT COALESCE(kelas, '') AS kelas,
+             COUNT(*) AS total,
+             COALESCE(SUM(CASE WHEN jenis_kelamin = 'laki_laki' THEN 1 ELSE 0 END), 0) AS putra,
+             COALESCE(SUM(CASE WHEN jenis_kelamin = 'perempuan' THEN 1 ELSE 0 END), 0) AS putri
+      FROM siswas
+      WHERE status = 'aktif'
+      GROUP BY COALESCE(kelas, '')
+    ` : [],
+    staff ? 0 : db.siswa.count({ where: { status: "aktif" } }),
     staff ? db.nextSession.count({ where: {
       last_activity: { gte: new Date(Date.now() - 300_000) }, expires_at: { gt: new Date() },
     } }) : 0,
     staff ? db.user.count() : 0,
-    staff ? db.login.count({ where: { created_at: { gte: jakartaMidnight, lt: shiftDate(jakartaMidnight, 1) } } }) : 0,
-    staff ? db.login.count() : 0,
+    staff ? db.$queryRaw<Array<{ total: bigint | number | string; today: bigint | number | string }>>`
+      SELECT COUNT(*) AS total,
+             COALESCE(SUM(CASE WHEN created_at >= ${jakartaMidnight} AND created_at < ${shiftDate(jakartaMidnight, 1)} THEN 1 ELSE 0 END), 0) AS today
+      FROM logins
+    ` : [],
     actor.siswa ? db.presensiSiswa.findMany({
       where: { nis: actor.siswa.nis, tanggal: month, kegiatan: "kehadiran" }, select: { tanggal: true },
     }) : [],
@@ -89,14 +96,6 @@ export async function dashboard(actor: Actor, query: Record<string, string> = {}
       FROM presensi_siswa p
       WHERE p.tanggal = ${todayStr}
       GROUP BY p.kegiatan
-    ` : [],
-    staff ? db.$queryRaw<Array<{ kelas: string; total: bigint | number | string; putri: bigint | number | string }>>`
-      SELECT kelas,
-             COUNT(*) AS total,
-             COALESCE(SUM(CASE WHEN jenis_kelamin = 'perempuan' THEN 1 ELSE 0 END), 0) AS putri
-      FROM siswas
-      WHERE status = 'aktif' AND kelas IS NOT NULL AND kelas <> ''
-      GROUP BY kelas
     ` : [],
     staff ? db.$queryRaw<Array<{ kelas: string; hadir: bigint | number | string; terlambat: bigint | number | string }>>`
       SELECT s.kelas AS kelas,
@@ -124,14 +123,17 @@ export async function dashboard(actor: Actor, query: Record<string, string> = {}
     `,
   ]);
 
-  const totalSiswa = siswaByGender.reduce((sum, row) => sum + row._count, 0);
-  const siswaPutra = siswaByGender.find((row) => row.jenis_kelamin === "laki_laki")?._count ?? 0;
-  const siswaPutri = siswaByGender.find((row) => row.jenis_kelamin === "perempuan")?._count ?? 0;
-  const totalGuru = guruCount;
-  const totalSudahBayar = pembayaranByStatus.find((row) => row.status_verifikasi === "lunas")?._count ?? 0;
-  const totalBelumBayar = pembayaranByStatus
-    .filter((row) => row.status_verifikasi === "menunggu" || row.status_verifikasi === "dicicil")
-    .reduce((sum, row) => sum + row._count, 0);
+  const totalSiswa = staff
+    ? siswaTotalRows.reduce((sum, row) => sum + Number(row.total), 0)
+    : siswaCountOnly;
+  const siswaPutra = siswaTotalRows.reduce((sum, row) => sum + Number(row.putra), 0);
+  const siswaPutri = siswaTotalRows.reduce((sum, row) => sum + Number(row.putri), 0);
+  const classTotalsRows = siswaTotalRows.filter((row) => row.kelas !== "");
+  const kunjunganHariIni = Number(loginStatsRows[0]?.today ?? 0);
+  const totalKunjungan = Number(loginStatsRows[0]?.total ?? 0);
+  const totalGuru = 0;
+  const totalSudahBayar = 0;
+  const totalBelumBayar = 0;
 
   // Hitung rekap 8 kegiatan hari ini (admin & guru)
   const activityCountMap = new Map(

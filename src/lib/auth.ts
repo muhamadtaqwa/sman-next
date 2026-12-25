@@ -1,5 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
+import { cache } from "react";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { compare, hash } from "bcryptjs";
 import { getDb } from "./db";
 import { HttpError } from "./validation";
@@ -33,7 +35,7 @@ const publicFields = {
   siswas: { take: 1, orderBy: { id: "asc" as const } },
 } as const;
 
-export async function currentUser(touch = false) {
+export const currentUser = cache(async (touch = false) => {
   const token = (await cookies()).get(cookieName)?.value;
   if (!token || !/^[a-f0-9]{64}$/.test(token)) return null;
   const db = getDb();
@@ -48,6 +50,12 @@ export async function currentUser(touch = false) {
   }
   const { gurus, siswas, ...user } = session.user;
   return { ...user, guru: gurus[0] ?? null, siswa: siswas[0] ?? null };
+});
+
+export async function requireUser() {
+  const actor = await currentUser(true);
+  if (!actor) redirect("/login");
+  return actor;
 }
 
 export type Actor = NonNullable<Awaited<ReturnType<typeof currentUser>>>;
