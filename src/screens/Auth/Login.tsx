@@ -1,5 +1,8 @@
+"use client";
+
 import type { FormEvent } from "react";
 import { useState } from "react";
+import { Toaster } from "react-hot-toast";
 import { useForm } from "@/lib/navigation";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -21,6 +24,7 @@ export default function Login() {
 
     return (
         <div className="relative min-h-screen overflow-hidden bg-linear-to-br from-brand-canvas via-white to-fuchsia-50 flex items-center justify-center p-6 md:p-0">
+            <Toaster position="top-right" />
             <ThemeToggle variant="floating" />
             <div
                 className="absolute -top-40 -left-40 h-96 w-96 rounded-full bg-brand/20 blur-3xl"

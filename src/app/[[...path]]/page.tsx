@@ -14,12 +14,8 @@ type Params = {
 export default async function Page({ params, searchParams }: Params) {
   const { path } = await params;
   const page = (path ?? []).join("/") as PageName;
-  if (!pages.includes(page)) notFound();
+  if (!pages.includes(page) || page === "login") notFound();
   const actor = await currentUser(true);
-  if (page === "login") {
-    if (actor) redirect("/");
-    return <PageScreen page={page} props={{}} />;
-  }
   if (!actor) redirect("/login");
   const query = Object.fromEntries(Object.entries(await searchParams).flatMap(([key, value]) =>
     typeof value === "string" ? [[key, value.slice(0, 255)]] : [],
