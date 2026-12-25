@@ -13,15 +13,36 @@ import {
     ResponsiveContainer,
 } from "recharts";
 
+const HIJRI_MONTHS = [
+    "Muharram",
+    "Safar",
+    "Rabiul Awal",
+    "Rabiul Akhir",
+    "Jumadil Awal",
+    "Jumadil Akhir",
+    "Rajab",
+    "Syaban",
+    "Ramadhan",
+    "Syawal",
+    "Dzulqadah",
+    "Dzulhijjah",
+];
+
 function formatHijri(date: Date) {
     try {
-        const formatted = new Intl.DateTimeFormat("id-ID-u-ca-islamic-umalqura", {
+        // Pakai formatToParts dengan angka (numeric) agar kebal bug ICU Android (mis. "Juli SM")
+        const parts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
             day: "numeric",
-            month: "long",
+            month: "numeric",
             year: "numeric",
             timeZone: "Asia/Jakarta",
-        }).format(date);
-        return /\bH$/i.test(formatted) ? formatted : `${formatted} H`;
+        }).formatToParts(date);
+        const day = parts.find((p) => p.type === "day")?.value;
+        const monthNum = Number(parts.find((p) => p.type === "month")?.value);
+        const year = parts.find((p) => p.type === "year")?.value;
+        const monthName = HIJRI_MONTHS[monthNum - 1];
+        if (!day || !monthName || !year) return "";
+        return `${day} ${monthName} ${year} H`;
     } catch {
         return "";
     }
