@@ -1,5 +1,5 @@
 // Minimal Service Worker agar aplikasi dapat di-install (PWA)
-// Sengaja tidak meng-cache HTML/API agar data presensi & sesi selalu real-time.
+// Listener fetch dibiarkan kosong agar browser langsung ke jaringan tanpa overhead SW.
 
 self.addEventListener("install", () => {
   self.skipWaiting();
@@ -9,8 +9,6 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(self.clients.claim());
 });
 
-self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
-  // Pass-through langsung ke jaringan (tanpa cache stale)
-  event.respondWith(fetch(event.request));
+self.addEventListener("fetch", () => {
+  // Pass-through: menjaga data presensi & sesi selalu fresh dari jaringan
 });
