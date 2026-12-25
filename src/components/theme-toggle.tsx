@@ -65,7 +65,7 @@ export function ThemeToggle({
       onClick={toggle}
       aria-label={ariaLabel}
       title={collapsed ? label : undefined}
-      className={`w-full text-slate-600 text-xs font-medium hover:bg-brand/5 rounded-xl px-3 py-1 transition-colors flex items-center gap-3 ${
+      className={`w-full text-slate-600 text-sm font-medium hover:bg-brand/5 rounded-xl px-3 py-1.5 transition-colors flex items-center gap-3 ${
         collapsed ? "justify-center" : "text-left"
       }`}
     >

@@ -149,7 +149,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     };
     const isActive = (path: string) => currentPath === path;
     const activeClass = "bg-brand/10 text-brand font-semibold";
-    const inactiveClass = "text-slate-600 hover:bg-brand/5";
+    const inactiveClass = "text-slate-600 font-medium hover:bg-brand/5";
 
     return (
         <div className="min-h-screen bg-brand-canvas">
@@ -205,7 +205,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                     <nav className="p-1.5 flex-1 overflow-y-auto">
                         {menuGroups.map((group, index) => (
                             <div key={group.title}>
-                                <p className={`px-3 text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5 ${index === 0 ? "mt-1" : "mt-1.5"}`}>
+                                <p className={`px-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5 ${index === 0 ? "mt-1" : "mt-2"}`}>
                                     {group.title}
                                 </p>
                                 {group.items.map((m) => (
@@ -213,7 +213,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                                         key={m.path}
                                         href={m.path}
                                         onClick={() => setSidebarOpen(false)}
-                                        className={`flex items-center gap-3 px-3 py-1 rounded-xl text-sm ${isActive(m.path) ? activeClass : inactiveClass}`}
+                                        className={`flex items-center gap-3 px-3 py-1.5 rounded-xl text-sm transition-colors ${isActive(m.path) ? activeClass : inactiveClass}`}
                                     >
                                         <m.icon className="w-4 h-4 shrink-0" />
                                         {m.label}
@@ -224,7 +224,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                         <ThemeToggle variant="sidebar" />
                         <button
                             onClick={handleLogout}
-                            className="w-full flex items-center gap-3 px-3 py-1 rounded-xl text-sm text-red-500 font-medium hover:bg-red-50"
+                            className="w-full flex items-center gap-3 px-3 py-1.5 rounded-xl text-sm text-red-500 font-medium hover:bg-red-50 transition-colors"
                         >
                             <LogOut className="w-4 h-4 shrink-0" />
                             Logout
@@ -259,7 +259,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                     {menuGroups.map((group, index) => (
                         <div key={group.title}>
                             {!sidebarCollapsed && (
-                                <p className={`px-3 text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-0.5 ${index === 0 ? "mt-1" : "mt-1.5"}`}>
+                                <p className={`px-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5 ${index === 0 ? "mt-1" : "mt-2"}`}>
                                     {group.title}
                                 </p>
                             )}
@@ -267,7 +267,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                                 <Link
                                     key={m.path}
                                     href={m.path}
-                                    className={`flex items-center gap-3 px-3 py-1 rounded-xl text-xs cursor-pointer transition-colors ${sidebarCollapsed ? "justify-center" : ""} ${isActive(m.path) ? activeClass : inactiveClass}`}
+                                    className={`flex items-center gap-3 px-3 py-1.5 rounded-xl text-sm cursor-pointer transition-colors ${sidebarCollapsed ? "justify-center" : ""} ${isActive(m.path) ? activeClass : inactiveClass}`}
                                     title={sidebarCollapsed ? m.label : ""}
                                 >
                                     <m.icon className="w-4 h-4 shrink-0" />
@@ -279,7 +279,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                     <ThemeToggle variant="sidebar" collapsed={sidebarCollapsed} />
                     <button
                         onClick={handleLogout}
-                        className={`w-full text-red-500 text-xs font-medium hover:bg-red-50 rounded-xl px-3 py-1 ${sidebarCollapsed ? "justify-center flex" : "text-left flex items-center gap-3"}`}
+                        className={`w-full text-red-500 text-sm font-medium hover:bg-red-50 rounded-xl px-3 py-1.5 transition-colors ${sidebarCollapsed ? "justify-center flex" : "text-left flex items-center gap-3"}`}
                     >
                         <LogOut className="w-4 h-4 shrink-0" />
                         {!sidebarCollapsed && <span>Logout</span>}
