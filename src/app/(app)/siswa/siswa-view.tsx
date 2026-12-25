@@ -129,12 +129,15 @@ export default function SiswaView({ siswas, kelasList = [], filters, auth }: Stu
         if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
     }, []);
 
-    useEffect(() => {
+    const filtersKey = `${filters.search || ""}|${filters.kelas || ""}|${filters.jk || ""}|${filters.status || ""}`;
+    const [prevFiltersKey, setPrevFiltersKey] = useState(filtersKey);
+    if (prevFiltersKey !== filtersKey) {
+        setPrevFiltersKey(filtersKey);
         setSearch(filters.search || "");
         setKelasFilter(filters.kelas || "");
         setJkFilter(filters.jk || "");
         setStatusFilter(filters.status || "");
-    }, [filters.search, filters.kelas, filters.jk, filters.status]);
+    }
 
     const applyFilters = (next: { search?: string; kelas?: string; jk?: string; status?: string }) => {
         router.get(
@@ -199,21 +202,23 @@ export default function SiswaView({ siswas, kelasList = [], filters, auth }: Stu
     };
     const submit = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        editData
-            ? put(`/siswa/${editData.id}`, {
-                  onSuccess: () => {
-                      closeModal();
-                      toast.success("Siswa berhasil diupdate!");
-                  },
-                  onError: () => toast.error("Gagal mengupdate siswa."),
-              })
-            : post("/siswa", {
-                  onSuccess: () => {
-                      closeModal();
-                      toast.success("Siswa berhasil ditambah!");
-                  },
-                  onError: () => toast.error("Gagal menambah siswa."),
-              });
+        if (editData) {
+            put(`/siswa/${editData.id}`, {
+                onSuccess: () => {
+                    closeModal();
+                    toast.success("Siswa berhasil diupdate!");
+                },
+                onError: () => toast.error("Gagal mengupdate siswa."),
+            });
+        } else {
+            post("/siswa", {
+                onSuccess: () => {
+                    closeModal();
+                    toast.success("Siswa berhasil ditambah!");
+                },
+                onError: () => toast.error("Gagal menambah siswa."),
+            });
+        }
     };
     const handleDelete = (id: string, nama: string) => {
         if (confirm(`Hapus siswa "${nama}"?`)) {

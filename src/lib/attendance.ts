@@ -25,6 +25,12 @@ function classSqlCondition(kelas: string) {
   return Prisma.sql`AND s.kelas = ${kelas}`;
 }
 
+function withoutKey<T extends { key: string }>(row: T): Omit<T, "key"> {
+  const rest: Partial<T> = { ...row };
+  delete rest.key;
+  return rest as Omit<T, "key">;
+}
+
 export async function studentAttendance(actor: Actor, query: Record<string, string>) {
   const db = getDb();
   const today = sqlDate(jakarta().date);
@@ -135,7 +141,8 @@ export async function studentAttendance(actor: Actor, query: Record<string, stri
       tanggal, mode, bulan, tahun, kegiatan, kelas, kelasList,
       hadir: [],
       tidakHadir: [],
-      rekap: people.map(({ key: _key, ...person }) => {
+      rekap: people.map((item) => {
+        const person = withoutKey(item);
         const s = summaryByNis.get(person.nis);
         const hadir = s?.total_hadir ?? 0;
         return {
@@ -178,10 +185,10 @@ export async function studentAttendance(actor: Actor, query: Record<string, stri
       });
 
   const presentKeys = new Set(records.map((row) => row.key));
-  const absent = people.filter(({ key }) => !presentKeys.has(key)).map(({ key: _key, ...row }) => row);
+  const absent = people.filter(({ key }) => !presentKeys.has(key)).map(withoutKey);
   return {
     tanggal, mode, bulan, tahun, kegiatan, kelas, kelasList,
-    hadir: records.map(({ key: _key, ...row }) => row),
+    hadir: records.map(withoutKey),
     tidakHadir: absent,
     rekap: [],
   };

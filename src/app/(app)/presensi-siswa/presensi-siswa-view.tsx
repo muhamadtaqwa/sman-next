@@ -2,7 +2,7 @@
 
 import type { ChangeEvent } from "react";
 import type { StudentAttendanceProps, AuthProps } from "@/lib/screen-data";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useAppRouter } from "@/lib/api-client";
 import toast from "react-hot-toast";
 import { getActivity, orderedActivities } from "@/lib/attendance-activities";
@@ -23,29 +23,13 @@ export default function PresensiSiswaView({
     const router = useAppRouter();
     const isAdmin = auth.user.role === "admin";
     const isSiswa = auth.user.role === "siswa";
-    const [selectedDate, setSelectedDate] = useState(tanggal);
-    const [activeMode, setActiveMode] = useState(mode || "harian");
-    const [selectedKegiatan, setSelectedKegiatan] = useState(kegiatan || "kehadiran");
-    const [selectedKelas, setSelectedKelas] = useState(kelas || "");
+    const selectedDate = tanggal;
+    const activeMode = mode || "harian";
+    const selectedKegiatan = kegiatan || "kehadiran";
+    const selectedKelas = kelas || "";
     const [activeTab, setActiveTab] = useState("hadir");
     const [searchText, setSearchText] = useState("");
     const [statusFilter, setStatusFilter] = useState<"" | "tepat_waktu" | "terlambat">("");
-
-    useEffect(() => {
-        setSelectedDate(tanggal);
-    }, [tanggal]);
-
-    useEffect(() => {
-        setActiveMode(mode || "harian");
-    }, [mode]);
-
-    useEffect(() => {
-        setSelectedKegiatan(kegiatan || "kehadiran");
-    }, [kegiatan]);
-
-    useEffect(() => {
-        setSelectedKelas(kelas || "");
-    }, [kelas]);
 
     const kegiatanList = orderedActivities();
     const isKehadiran = selectedKegiatan === "kehadiran";
@@ -68,7 +52,6 @@ export default function PresensiSiswaView({
 
     const handleKegiatanChange = (e: ChangeEvent<HTMLSelectElement>) => {
         const nextKegiatan = e.target.value;
-        setSelectedKegiatan(nextKegiatan);
         if (nextKegiatan !== "kehadiran") setStatusFilter("");
         router.get(
             "/presensi-siswa",
@@ -79,7 +62,6 @@ export default function PresensiSiswaView({
 
     const handleKelasChange = (e: ChangeEvent<HTMLSelectElement>) => {
         const nextKelas = e.target.value;
-        setSelectedKelas(nextKelas);
         router.get(
             "/presensi-siswa",
             { tanggal: selectedDate, mode: activeMode, bulan, tahun, kegiatan: selectedKegiatan, kelas: nextKelas },
@@ -88,7 +70,6 @@ export default function PresensiSiswaView({
     };
 
     const handleDateChange = (e: ChangeEvent<HTMLInputElement>) => {
-        setSelectedDate(e.target.value);
         router.get(
             "/presensi-siswa",
             { tanggal: e.target.value, mode: activeMode, kegiatan: selectedKegiatan, kelas: selectedKelas },
@@ -97,7 +78,6 @@ export default function PresensiSiswaView({
     };
 
     const handleModeChange = (m: string) => {
-        setActiveMode(m);
         router.get(
             "/presensi-siswa",
             { mode: m, tanggal: selectedDate, bulan, tahun, kegiatan: selectedKegiatan, kelas: selectedKelas },

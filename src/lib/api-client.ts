@@ -61,6 +61,8 @@ async function sendAction(
       }
     }
     if (response.status === 401 && path !== "/login") {
+      // Full reload intentional to clear in-memory client state on expired session.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       location.assign("/login");
       return;
     }

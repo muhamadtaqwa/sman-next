@@ -7,11 +7,12 @@ import { HttpError } from "@/lib/validation";
 
 export default async function RekapPage() {
   const actor = await requireUser();
+  let props;
   try {
-    const props = await loadRecap(actor);
-    return <RekapView {...toClient<RecapProps>(props)} />;
+    props = await loadRecap(actor);
   } catch (error) {
     if (error instanceof HttpError && error.status === 403) return <Forbidden message={error.message} />;
     throw error;
   }
+  return <RekapView {...toClient<RecapProps>(props)} />;
 }

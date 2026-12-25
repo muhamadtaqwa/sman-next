@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { Toaster } from "react-hot-toast";
 import {
@@ -164,20 +165,39 @@ function NavProgressBar() {
   );
 }
 
+const sidebarListeners = new Set<() => void>();
+
+function subscribeSidebar(listener: () => void) {
+  sidebarListeners.add(listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    sidebarListeners.delete(listener);
+    window.removeEventListener("storage", listener);
+  };
+}
+
+function getSidebarCollapsedSnapshot() {
+  return localStorage.getItem("sman:sidebarCollapsed") === "true";
+}
+
+function getServerSidebarCollapsedSnapshot() {
+  return false;
+}
+
 export function AppShell({ role, children }: { role: ShellRole; children: ReactNode }) {
   const appRouter = useAppRouter();
   const currentPath = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-
-  useEffect(() => {
-    setSidebarCollapsed(localStorage.getItem("sman:sidebarCollapsed") === "true");
-  }, []);
+  const sidebarCollapsed = useSyncExternalStore(
+    subscribeSidebar,
+    getSidebarCollapsedSnapshot,
+    getServerSidebarCollapsedSnapshot,
+  );
 
   const toggleSidebar = () => {
     const next = !sidebarCollapsed;
-    setSidebarCollapsed(next);
     localStorage.setItem("sman:sidebarCollapsed", String(next));
+    for (const listener of sidebarListeners) listener();
   };
 
   const filterMenu = (menu: Item[]) => menu.filter((m) => m.roles.includes(role));
@@ -211,7 +231,7 @@ export function AppShell({ role, children }: { role: ShellRole; children: ReactN
           >
             <Menu className="w-5 h-5" />
           </button>
-          <img src="/images/icon.webp" alt="Logo" className="h-10 w-auto" />
+          <Image src="/images/icon.webp" alt="Logo" width={447} height={447} priority className="h-10 w-10 object-contain" />
           <span className="text-[11px] font-semibold text-white/90 mt-0.5 tracking-wide">
             SMAN 13 Semarang
           </span>
@@ -229,7 +249,7 @@ export function AppShell({ role, children }: { role: ShellRole; children: ReactN
           className={`absolute left-0 top-0 bottom-0 w-64 bg-white shadow-xl rounded-r-2xl transition-transform duration-300 flex flex-col ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}
         >
           <div className="p-4 flex items-center gap-3 shrink-0">
-            <img src="/images/icon.webp" alt="Logo" className="h-8 w-auto" />
+            <Image src="/images/icon.webp" alt="Logo" width={447} height={447} className="h-8 w-8 object-contain" />
             <button
               onClick={() => setSidebarOpen(false)}
               className="ml-auto text-slate-400"
@@ -274,7 +294,7 @@ export function AppShell({ role, children }: { role: ShellRole; children: ReactN
         className={`hidden md:flex md:flex-col md:fixed md:left-0 md:top-0 md:h-full md:bg-white md:shadow-xl dark:md:border-r dark:md:border-[#2e2849] z-20 transition-all duration-300 rounded-r-3xl ${sidebarCollapsed ? "w-20" : "w-60"}`}
       >
         <div className="px-4 py-5 flex items-center justify-center shrink-0">
-          <img src="/images/icon.webp" alt="Logo" className="h-7 w-auto" />
+          <Image src="/images/icon.webp" alt="Logo" width={447} height={447} priority className="h-7 w-7 object-contain" />
         </div>
         <button
           onClick={toggleSidebar}

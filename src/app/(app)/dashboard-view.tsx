@@ -9,7 +9,6 @@ import {
     BarChart,
     Bar,
     XAxis,
-    YAxis,
     CartesianGrid,
     Tooltip,
     Legend,
@@ -54,9 +53,12 @@ function formatHijri(date: Date) {
 function LiveClock() {
     const [time, setTime] = useState<Date | null>(null);
     useEffect(() => {
-        setTime(new Date());
+        const init = setTimeout(() => setTime(new Date()), 0);
         const timer = setInterval(() => setTime(new Date()), 1000);
-        return () => clearInterval(timer);
+        return () => {
+            clearTimeout(init);
+            clearInterval(timer);
+        };
     }, []);
     if (!time) {
         return (

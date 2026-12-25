@@ -7,11 +7,12 @@ import { HttpError } from "@/lib/validation";
 
 export default async function RekapSiswaPage({ searchParams }: { searchParams: RawSearchParams }) {
   const actor = await requireUser();
+  let props;
   try {
-    const props = await loadStudents(actor, normalizeQuery(await searchParams), true);
-    return <RekapSiswaView {...toClient<StudentListProps>(props)} />;
+    props = await loadStudents(actor, normalizeQuery(await searchParams), true);
   } catch (error) {
     if (error instanceof HttpError && error.status === 403) return <Forbidden message={error.message} />;
     throw error;
   }
+  return <RekapSiswaView {...toClient<StudentListProps>(props)} />;
 }

@@ -7,11 +7,12 @@ import { HttpError } from "@/lib/validation";
 
 export default async function GuruPage() {
   const actor = await requireUser();
+  let props;
   try {
-    const props = await loadGurus(actor);
-    return <GuruView {...toClient<{ gurus: Teacher[] } & AuthProps>({ ...props, auth: { user: actor } })} />;
+    props = await loadGurus(actor);
   } catch (error) {
     if (error instanceof HttpError && error.status === 403) return <Forbidden message={error.message} />;
     throw error;
   }
+  return <GuruView {...toClient<{ gurus: Teacher[] } & AuthProps>({ ...props, auth: { user: actor } })} />;
 }

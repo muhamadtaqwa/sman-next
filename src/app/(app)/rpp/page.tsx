@@ -7,21 +7,22 @@ import { HttpError } from "@/lib/validation";
 
 export default async function RppPage() {
   const actor = await requireUser();
+  let props;
   try {
-    const props = await loadRpp(actor);
-    return (
-      <RppView
-        {...toClient<{
-          rpps: LessonPlan[];
-          gurus: Pick<Teacher, "id" | "nama_lengkap">[];
-          isAdmin: boolean;
-          isGuru: boolean;
-          myGuruId: string | null;
-        }>(props)}
-      />
-    );
+    props = await loadRpp(actor);
   } catch (error) {
     if (error instanceof HttpError && error.status === 403) return <Forbidden message={error.message} />;
     throw error;
   }
+  return (
+    <RppView
+      {...toClient<{
+        rpps: LessonPlan[];
+        gurus: Pick<Teacher, "id" | "nama_lengkap">[];
+        isAdmin: boolean;
+        isGuru: boolean;
+        myGuruId: string | null;
+      }>(props)}
+    />
+  );
 }

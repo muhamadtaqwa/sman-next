@@ -74,21 +74,23 @@ export default function GuruView({ gurus, auth }: { gurus: Teacher[] } & AuthPro
         Object.values(errs ?? {}).filter(Boolean).join(" ") || fallback;
     const submit = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        editData
-            ? put(`/guru/${editData.id}`, {
-                  onSuccess: () => {
-                      closeModal();
-                      toast.success("Guru berhasil diupdate!");
-                  },
-                  onError: (errs) => toast.error(formatError(errs, "Gagal mengupdate guru.")),
-              })
-            : post("/guru", {
-                  onSuccess: () => {
-                      closeModal();
-                      toast.success("Guru berhasil ditambah!");
-                  },
-                  onError: (errs) => toast.error(formatError(errs, "Gagal menambah guru.")),
-              });
+        if (editData) {
+            put(`/guru/${editData.id}`, {
+                onSuccess: () => {
+                    closeModal();
+                    toast.success("Guru berhasil diupdate!");
+                },
+                onError: (errs) => toast.error(formatError(errs, "Gagal mengupdate guru.")),
+            });
+        } else {
+            post("/guru", {
+                onSuccess: () => {
+                    closeModal();
+                    toast.success("Guru berhasil ditambah!");
+                },
+                onError: (errs) => toast.error(formatError(errs, "Gagal menambah guru.")),
+            });
+        }
     };
     const handleDelete = (id: string, nama: string) => {
         if (confirm(`Hapus guru "${nama}"?`)) {

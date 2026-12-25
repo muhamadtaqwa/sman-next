@@ -7,11 +7,12 @@ import { HttpError } from "@/lib/validation";
 
 export default async function SiswaPage({ searchParams }: { searchParams: RawSearchParams }) {
   const actor = await requireUser();
+  let props;
   try {
-    const props = await loadStudents(actor, normalizeQuery(await searchParams), false);
-    return <SiswaView {...toClient<StudentListProps & AuthProps>({ ...props, auth: { user: actor } })} />;
+    props = await loadStudents(actor, normalizeQuery(await searchParams), false);
   } catch (error) {
     if (error instanceof HttpError && error.status === 403) return <Forbidden message={error.message} />;
     throw error;
   }
+  return <SiswaView {...toClient<StudentListProps & AuthProps>({ ...props, auth: { user: actor } })} />;
 }

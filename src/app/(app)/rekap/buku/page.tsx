@@ -7,11 +7,12 @@ import { HttpError } from "@/lib/validation";
 
 export default async function RekapBukuPage() {
   const actor = await requireUser();
+  let props;
   try {
-    const props = await loadRecap(actor, "Buku");
-    return <RekapBukuView {...toClient<RecapProps<BookRecap>>(props)} />;
+    props = await loadRecap(actor, "Buku");
   } catch (error) {
     if (error instanceof HttpError && error.status === 403) return <Forbidden message={error.message} />;
     throw error;
   }
+  return <RekapBukuView {...toClient<RecapProps<BookRecap>>(props)} />;
 }

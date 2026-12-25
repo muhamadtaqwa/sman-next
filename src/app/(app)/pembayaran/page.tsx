@@ -7,11 +7,12 @@ import { HttpError } from "@/lib/validation";
 
 export default async function PembayaranPage({ searchParams }: { searchParams: RawSearchParams }) {
   const actor = await requireUser();
+  let props;
   try {
-    const props = await loadBilling(actor, normalizeQuery(await searchParams));
-    return <PembayaranView {...toClient<BillingProps & AuthProps>({ ...props, auth: { user: actor } })} />;
+    props = await loadBilling(actor, normalizeQuery(await searchParams));
   } catch (error) {
     if (error instanceof HttpError && error.status === 403) return <Forbidden message={error.message} />;
     throw error;
   }
+  return <PembayaranView {...toClient<BillingProps & AuthProps>({ ...props, auth: { user: actor } })} />;
 }

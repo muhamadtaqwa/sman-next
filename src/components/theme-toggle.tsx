@@ -1,9 +1,26 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
 
-type Theme = "light" | "dark";
+const themeListeners = new Set<() => void>();
+
+function subscribeTheme(listener: () => void) {
+  themeListeners.add(listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    themeListeners.delete(listener);
+    window.removeEventListener("storage", listener);
+  };
+}
+
+function getIsDarkSnapshot() {
+  return document.documentElement.classList.contains("dark");
+}
+
+function getServerIsDarkSnapshot() {
+  return false;
+}
 
 export function ThemeToggle({
   variant = "sidebar",
@@ -12,22 +29,19 @@ export function ThemeToggle({
   variant?: "sidebar" | "mobile-header" | "floating";
   collapsed?: boolean;
 }) {
-  const [theme, setTheme] = useState<Theme>("light");
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-    setTheme(document.documentElement.classList.contains("dark") ? "dark" : "light");
-  }, []);
+  const isDark = useSyncExternalStore(
+    subscribeTheme,
+    getIsDarkSnapshot,
+    getServerIsDarkSnapshot,
+  );
 
   const toggle = () => {
-    const next: Theme = theme === "dark" ? "light" : "dark";
-    setTheme(next);
+    const next = isDark ? "light" : "dark";
     document.documentElement.classList.toggle("dark", next === "dark");
     localStorage.setItem("sman:theme", next);
+    for (const listener of themeListeners) listener();
   };
 
-  const isDark = mounted && theme === "dark";
   const label = isDark ? "Mode Terang" : "Mode Gelap";
   const ariaLabel = isDark ? "Ganti ke mode terang" : "Ganti ke mode gelap";
 

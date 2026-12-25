@@ -66,17 +66,25 @@ export default function QrView({
     const qrRef = useRef<HTMLDivElement>(null);
 
     const selectedActivityRef = useRef<"auto" | ActivityCode>(selectedActivity);
-    selectedActivityRef.current = selectedActivity;
-
     const activeTabRef = useRef<StaffTab>(activeTab);
-    activeTabRef.current = activeTab;
+
+    useEffect(() => {
+        selectedActivityRef.current = selectedActivity;
+    }, [selectedActivity]);
+
+    useEffect(() => {
+        activeTabRef.current = activeTab;
+    }, [activeTab]);
 
     // Jam WIB untuk deteksi otomatis kegiatan (tanpa hydration mismatch)
     useEffect(() => {
         if (isSiswa) return;
-        setClock(getJakartaClock());
+        const init = setTimeout(() => setClock(getJakartaClock()), 0);
         const timer = setInterval(() => setClock(getJakartaClock()), 15_000);
-        return () => clearInterval(timer);
+        return () => {
+            clearTimeout(init);
+            clearInterval(timer);
+        };
     }, [isSiswa]);
 
     const safeStopScanner = async (scanner: Html5Qrcode | null) => {
@@ -113,16 +121,6 @@ export default function QrView({
             void safeStopScanner(scanner);
         };
     }, []);
-
-    // Otomatis buka kamera saat admin/guru masuk tab Scan QR, matikan saat pindah ke Input Manual
-    useEffect(() => {
-        if (isSiswa) return;
-        if (activeTab === "scan") {
-            void startScan();
-        } else {
-            void stopScan();
-        }
-    }, [isSiswa, activeTab]);
 
     const playBeep = () => {
         try {
@@ -249,6 +247,23 @@ export default function QrView({
             startingRef.current = false;
         }
     };
+
+    const startScanRef = useRef(startScan);
+    const stopScanRef = useRef(stopScan);
+    useEffect(() => {
+        startScanRef.current = startScan;
+        stopScanRef.current = stopScan;
+    });
+
+    // Otomatis buka kamera saat admin/guru masuk tab Scan QR, matikan saat pindah ke Input Manual
+    useEffect(() => {
+        if (isSiswa) return;
+        if (activeTab === "scan") {
+            void startScanRef.current();
+        } else {
+            void stopScanRef.current();
+        }
+    }, [isSiswa, activeTab]);
 
     const kelasOptions = [...new Set(daftarSiswa.map((s) => s.kelas ?? "").filter(Boolean))].sort(
         (a, b) => {

@@ -93,7 +93,7 @@ export default function PembayaranView({ pembayaran, siswas, jenisPembayaran, fi
 
     const submit = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        let finalData = { ...data };
+        const finalData = { ...data };
         if (!editData) {
             const namaOtomatis = getNamaOtomatis(
                 data.jenis,
@@ -675,32 +675,39 @@ export default function PembayaranView({ pembayaran, siswas, jenisPembayaran, fi
                                     </div>
                                 )}
                                 {showCicilan === p.id && isAdmin && (
-                                    <div className="mt-3 pt-3 border-t flex gap-2">
-                                        <input
-                                            type="number"
-                                            placeholder="Nominal"
-                                            value={nominalCicilan}
-                                            onChange={(e) => {
-                                                setNominalCicilan(
-                                                    e.target.value,
-                                                );
-                                                setCicilanError("");
-                                            }}
-                                            className="flex-1 border border-slate-200 rounded-2xl px-4 py-2 text-sm"
-                                        />
-                                        <button
-                                            onClick={() => handleCicilan(p)}
-                                            disabled={cicilanSubmitting}
-                                            className="bg-amber-500 text-white px-4 py-2 rounded-2xl text-sm"
-                                        >
-                                            Bayar
-                                        </button>
-                                        <button
-                                            onClick={() => setShowCicilan(null)}
-                                            className="text-slate-400"
-                                        >
-                                            ✕
-                                        </button>
+                                    <div className="mt-3 pt-3 border-t">
+                                        <div className="flex gap-2">
+                                            <input
+                                                type="number"
+                                                placeholder="Nominal"
+                                                value={nominalCicilan}
+                                                onChange={(e) => {
+                                                    setNominalCicilan(
+                                                        e.target.value,
+                                                    );
+                                                    setCicilanError("");
+                                                }}
+                                                className="flex-1 border border-slate-200 rounded-2xl px-4 py-2 text-sm"
+                                            />
+                                            <button
+                                                onClick={() => handleCicilan(p)}
+                                                disabled={cicilanSubmitting}
+                                                className="bg-amber-500 text-white px-4 py-2 rounded-2xl text-sm"
+                                            >
+                                                Bayar
+                                            </button>
+                                            <button
+                                                onClick={() => setShowCicilan(null)}
+                                                className="text-slate-400"
+                                            >
+                                                ✕
+                                            </button>
+                                        </div>
+                                        {cicilanError && (
+                                            <p className="mt-1.5 text-xs text-red-500">
+                                                {cicilanError}
+                                            </p>
+                                        )}
                                     </div>
                                 )}
                             </div>

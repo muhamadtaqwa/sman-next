@@ -38,23 +38,25 @@ export default function TimelineView({ timeline, auth }: { timeline: Agenda[] } 
         Object.values(errs ?? {}).filter(Boolean).join(" ") || fallback;
     const submit = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        editId
-            ? put(`/timeline/${editId}`, {
-                  onSuccess: () => {
-                      reset();
-                      setShowForm(false);
-                      toast.success("Acara diupdate!");
-                  },
-                  onError: (errs) => toast.error(formatError(errs, "Gagal mengupdate.")),
-              })
-            : post("/timeline", {
-                  onSuccess: () => {
-                      reset();
-                      setShowForm(false);
-                      toast.success("Acara ditambah!");
-                  },
-                  onError: (errs) => toast.error(formatError(errs, "Gagal menambah.")),
-              });
+        if (editId) {
+            put(`/timeline/${editId}`, {
+                onSuccess: () => {
+                    reset();
+                    setShowForm(false);
+                    toast.success("Acara diupdate!");
+                },
+                onError: (errs) => toast.error(formatError(errs, "Gagal mengupdate.")),
+            });
+        } else {
+            post("/timeline", {
+                onSuccess: () => {
+                    reset();
+                    setShowForm(false);
+                    toast.success("Acara ditambah!");
+                },
+                onError: (errs) => toast.error(formatError(errs, "Gagal menambah.")),
+            });
+        }
     };
     const handleDelete = (id: string) => {
         if (confirm("Hapus acara?")) {

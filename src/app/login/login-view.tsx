@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import type { FormEvent } from "react";
 import { useState } from "react";
 import { Toaster } from "react-hot-toast";
@@ -49,10 +50,13 @@ export default function Login() {
                         transition={{ duration: 0.32, ease: smoothEase }}
                         className="hidden md:flex flex-col items-center justify-center p-10 text-center"
                     >
-                        <img
+                        <Image
                             src="/images/icon.webp"
                             alt="Logo Sekolah"
-                            className="w-40 mb-4"
+                            width={447}
+                            height={447}
+                            priority
+                            className="w-40 h-40 mb-4 object-contain"
                         />
                         <h1 className="text-3xl font-bold text-slate-800">
                             SMAN 13 Semarang
@@ -72,10 +76,13 @@ export default function Login() {
                         className="w-full max-w-md mx-auto md:mx-0 md:ml-auto"
                     >
                         <div className="mb-8 text-center md:hidden">
-                            <img
+                            <Image
                                 src="/images/icon.webp"
                                 alt="Logo SMAN 13 Semarang"
-                                className="mx-auto w-32"
+                                width={447}
+                                height={447}
+                                priority
+                                className="mx-auto w-32 h-32 object-contain"
                             />
                             <h1 className="mt-4 text-2xl font-bold text-slate-800">
                                 SMAN 13 Semarang
