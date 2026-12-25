@@ -25,6 +25,15 @@ jobs:
           node-version: "26"
           cache: "npm"
 
+      - name: Restore Next.js build cache
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**/*.ts', 'src/**/*.tsx') }}
+          restore-keys: |
+            nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+            nextjs-${{ runner.os }}-
+
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
@@ -35,22 +44,6 @@ jobs:
           NEXT_TELEMETRY_DISABLED: "1"
         run: npm run build
 
-      - name: Prune devDependencies
-        run: npm prune --omit=dev
-
-      - name: Package build artifact
-        run: |
-          tar -czf /tmp/sman-next-build.tar.gz \
-            .next \
-            node_modules \
-            public \
-            prisma \
-            src/generated \
-            package.json \
-            package-lock.json \
-            next.config.ts \
-            prisma.config.ts
-
       - name: Connect to Tailscale
         uses: tailscale/github-action@v3
         with:
@@ -58,13 +51,44 @@ jobs:
           oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
           tags: tag:ci
 
-      - name: Deploy to VPS
+      - name: Package and deploy to VPS
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
         run: |
           install -d -m 700 ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
+
+          LOCAL_HASH=$(sha256sum package-lock.json | awk '{print $1}')
+          REMOTE_HASH=$(ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new kenzo@100.99.99.3 "cat /var/lib/sman-next-lock.sha256 2>/dev/null || true")
+
+          if [ "$LOCAL_HASH" = "$REMOTE_HASH" ] && [ -n "$REMOTE_HASH" ]; then
+            echo "Fast deploy: package-lock.json unchanged — skipping node_modules upload."
+            tar --exclude='.next/cache' -czf /tmp/sman-next-build.tar.gz \
+              .next \
+              public \
+              prisma \
+              src/generated \
+              package.json \
+              package-lock.json \
+              next.config.ts \
+              prisma.config.ts
+          else
+            echo "Full deploy: package-lock.json changed — pruning and including node_modules."
+            npm prune --omit=dev
+            tar --exclude='.next/cache' -czf /tmp/sman-next-build.tar.gz \
+              .next \
+              node_modules \
+              public \
+              prisma \
+              src/generated \
+              package.json \
+              package-lock.json \
+              next.config.ts \
+              prisma.config.ts
+          fi
+
+          ls -lh /tmp/sman-next-build.tar.gz
           scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new /tmp/sman-next-build.tar.gz kenzo@100.99.99.3:/var/tmp/sman-next-build.tar.gz
           ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new kenzo@100.99.99.3 "sudo /usr/local/bin/deploy-sman-next"
           rm -f ~/.ssh/deploy_key /tmp/sman-next-build.tar.gz
