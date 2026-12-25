@@ -54,7 +54,7 @@ export function ThemeToggle({
         title={label}
         className="fixed top-4 right-4 z-30 w-10 h-10 rounded-full bg-white border border-violet-100 shadow-lg flex items-center justify-center text-brand hover:scale-105 active:scale-95 transition"
       >
-        {isDark ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5" />}
+        {isDark ? <Sun className="w-5 h-5 text-white" /> : <Moon className="w-5 h-5" />}
       </button>
     );
   }
@@ -70,7 +70,7 @@ export function ThemeToggle({
       }`}
     >
       {isDark ? (
-        <Sun className="w-4 h-4 shrink-0 text-amber-400" />
+        <Sun className="w-4 h-4 shrink-0 text-white" />
       ) : (
         <Moon className="w-4 h-4 shrink-0" />
       )}

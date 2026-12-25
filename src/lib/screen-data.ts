@@ -23,7 +23,8 @@ export type LessonPlan = ClientData<RppModel> & {
 
 export type StudentListProps = {
     siswas: ReturnType<typeof pagination<Student>>;
-    filters: { search?: string };
+    kelasList?: string[];
+    filters: { search?: string; kelas?: string; jk?: string; status?: string };
 };
 export type DashboardProps = ClientData<Awaited<ReturnType<typeof dashboard>>>;
 export type BillingProps = ClientData<Awaited<ReturnType<typeof billing>>>;

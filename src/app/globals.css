@@ -32,6 +32,7 @@ html.dark body {
 }
 
 html.dark .bg-white,
+html.dark .md\:bg-white,
 html.dark .bg-white\/90 {
     background-color: #151324 !important;
 }
@@ -54,6 +55,11 @@ html.dark .bg-slate-50\/50 {
 
 html.dark .bg-slate-100 {
     background-color: #25203d !important;
+}
+
+html.dark .bg-slate-200,
+html.dark .bg-slate-200\/80 {
+    background-color: #2c2647 !important;
 }
 
 html.dark .bg-violet-50,

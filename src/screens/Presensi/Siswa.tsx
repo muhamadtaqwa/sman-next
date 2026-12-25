@@ -27,6 +27,8 @@ export default function Siswa() {
     const [selectedKegiatan, setSelectedKegiatan] = useState(kegiatan || "kehadiran");
     const [selectedKelas, setSelectedKelas] = useState(kelas || "");
     const [activeTab, setActiveTab] = useState("hadir");
+    const [searchText, setSearchText] = useState("");
+    const [statusFilter, setStatusFilter] = useState<"" | "tepat_waktu" | "terlambat">("");
 
     useEffect(() => {
         setSelectedDate(tanggal);
@@ -47,6 +49,21 @@ export default function Siswa() {
     const kegiatanList = orderedActivities();
     const isKehadiran = selectedKegiatan === "kehadiran";
     const currentKegiatanLabel = getActivity(selectedKegiatan).label;
+    const queryLower = searchText.trim().toLowerCase();
+    const matchesSearch = (nama: string, nis: string) =>
+        !queryLower || nama.toLowerCase().includes(queryLower) || nis.toLowerCase().includes(queryLower);
+
+    const filteredHadir = hadir.filter((p) => {
+        if (!matchesSearch(p.nama, p.nis)) return false;
+        if (isKehadiran && statusFilter && p.status !== statusFilter) return false;
+        return true;
+    });
+    const filteredTidakHadir = tidakHadir.filter((p) => matchesSearch(p.nama, p.nis));
+    const filteredRekap = rekap.filter((r) => {
+        if (!matchesSearch(r.nama, r.nis)) return false;
+        if (isKehadiran && statusFilter === "terlambat" && (r.total_terlambat || 0) === 0) return false;
+        return true;
+    });
 
     const handleKegiatanChange = (e: ChangeEvent<HTMLSelectElement>) => {
         const nextKegiatan = e.target.value;
@@ -180,6 +197,31 @@ export default function Siswa() {
                     )}
                 </div>
 
+                {/* Pencarian & Filter Status */}
+                {!isSiswa && (
+                    <div className={`grid gap-2 mb-3 ${isKehadiran ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-1"}`}>
+                        <input
+                            type="text"
+                            placeholder="Cari nama atau NISN..."
+                            value={searchText}
+                            onChange={(e) => setSearchText(e.target.value)}
+                            className={`border border-slate-200 rounded-2xl px-4 py-2.5 text-sm bg-white outline-none focus:border-brand focus:ring-2 focus:ring-violet-100 ${isKehadiran ? "sm:col-span-2" : ""}`}
+                        />
+                        {isKehadiran && (
+                            <select
+                                aria-label="Filter status kehadiran"
+                                value={statusFilter}
+                                onChange={(e) => setStatusFilter(e.target.value as "" | "tepat_waktu" | "terlambat")}
+                                className="w-full border border-slate-200 rounded-2xl px-4 py-2.5 text-sm bg-white outline-none focus:border-brand focus:ring-2 focus:ring-violet-100"
+                            >
+                                <option value="">Semua Status</option>
+                                <option value="tepat_waktu">Tepat Waktu</option>
+                                <option value="terlambat">Terlambat</option>
+                            </select>
+                        )}
+                    </div>
+                )}
+
                 {/* Tanggal - hanya harian */}
                 {activeMode === "harian" && (
                     <div className="mb-3">
@@ -201,13 +243,13 @@ export default function Siswa() {
                                 onClick={() => setActiveTab("hadir")}
                                 className={`py-2 rounded-full text-xs font-semibold transition ${activeTab === "hadir" ? "bg-emerald-500 text-white" : "bg-white text-slate-500"}`}
                             >
-                                Hadir ({hadir.length})
+                                Hadir ({filteredHadir.length})
                             </button>
                             <button
                                 onClick={() => setActiveTab("tidak")}
                                 className={`py-2 rounded-full text-xs font-semibold transition ${activeTab === "tidak" ? "bg-red-500 text-white" : "bg-white text-slate-500"}`}
                             >
-                                Tidak Hadir ({tidakHadir.length})
+                                Tidak Hadir ({filteredTidakHadir.length})
                             </button>
                         </div>
 
@@ -217,12 +259,12 @@ export default function Siswa() {
 
                         {activeTab === "hadir" && (
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                                {hadir.length === 0 && (
-                                    <p className="text-center text-slate-400 py-10">
-                                        Belum ada siswa hadir
+                                {filteredHadir.length === 0 && (
+                                    <p className="text-center text-slate-400 py-10 md:col-span-2">
+                                        {hadir.length === 0 ? "Belum ada siswa hadir" : "Tidak ada siswa sesuai filter"}
                                     </p>
                                 )}
-                                {hadir.map((p) => (
+                                {filteredHadir.map((p) => (
                                     <div
                                         key={p.id}
                                         className="rounded-2xl border border-violet-100 bg-white px-4 py-2.5 shadow-sm"
@@ -238,6 +280,7 @@ export default function Siswa() {
                                                     </p>
                                                     <p className="text-xs text-slate-400 truncate">
                                                         {p.nis}
+                                                        {!selectedKelas && p.kelas ? ` • ${p.kelas}` : ""}
                                                     </p>
                                                 </div>
                                             </div>
@@ -285,12 +328,12 @@ export default function Siswa() {
 
                         {activeTab === "tidak" && (
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                                {tidakHadir.length === 0 && (
-                                    <p className="text-center text-slate-400 py-10">
-                                        Semua siswa hadir
+                                {filteredTidakHadir.length === 0 && (
+                                    <p className="text-center text-slate-400 py-10 md:col-span-2">
+                                        {tidakHadir.length === 0 ? "Semua siswa hadir" : "Tidak ada siswa sesuai filter"}
                                     </p>
                                 )}
-                                {tidakHadir.map((p) => (
+                                {filteredTidakHadir.map((p) => (
                                     <div
                                         key={p.nis}
                                         className="rounded-2xl border border-violet-100 bg-white px-4 py-2.5 shadow-sm"
@@ -321,12 +364,12 @@ export default function Siswa() {
                         <p className="text-sm text-slate-500 mb-3">
                             Minggu ini
                         </p>
-                        {rekap.length === 0 && (
-                            <p className="text-center text-slate-400 py-10">
-                                Belum ada data
+                        {filteredRekap.length === 0 && (
+                            <p className="text-center text-slate-400 py-10 md:col-span-2">
+                                {rekap.length === 0 ? "Belum ada data" : "Tidak ada siswa sesuai filter"}
                             </p>
                         )}
-                        {rekap.map((r) => (
+                        {filteredRekap.map((r) => (
                             <div
                                 key={r.nis}
                                 className="rounded-2xl border border-violet-100 bg-white px-4 py-2.5 shadow-sm"
@@ -342,6 +385,7 @@ export default function Siswa() {
                                             </p>
                                             <p className="text-xs text-slate-400 truncate">
                                                 {r.nis}
+                                                {!selectedKelas && r.kelas ? ` • ${r.kelas}` : ""}
                                             </p>
                                         </div>
                                     </div>
@@ -419,12 +463,12 @@ export default function Siswa() {
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                            {rekap.length === 0 && (
-                                <p className="text-center text-slate-400 py-10">
-                                    Belum ada data
+                            {filteredRekap.length === 0 && (
+                                <p className="text-center text-slate-400 py-10 md:col-span-2">
+                                    {rekap.length === 0 ? "Belum ada data" : "Tidak ada siswa sesuai filter"}
                                 </p>
                             )}
-                            {rekap.map((r) => (
+                            {filteredRekap.map((r) => (
                                 <div
                                     key={r.nis}
                                     className="rounded-2xl border border-violet-100 bg-white px-4 py-2.5 shadow-sm"

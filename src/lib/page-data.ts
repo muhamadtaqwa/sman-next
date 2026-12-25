@@ -25,22 +25,63 @@ export const pages = [
 ] as const;
 export type PageName = typeof pages[number];
 
+function sortClasses(a: string, b: string) {
+  const rank = (k: string) => (k.startsWith("XII ") ? 3 : k.startsWith("XI ") ? 2 : k.startsWith("X ") ? 1 : 4);
+  const diff = rank(a) - rank(b);
+  return diff !== 0 ? diff : a.localeCompare(b, "id", { numeric: true });
+}
+
 async function students(query: Record<string, string>, recapOnly: boolean) {
   const db = getDb();
   const page = pageNumber(query);
   const search = query.search;
-  const where = search ? { OR: [
-    { nama_lengkap: { contains: search } }, { nis: { contains: search } },
-    ...(recapOnly ? [] : [{ nik: { contains: search } }, { kelas: { contains: search } }]),
-  ] } : {};
-  const [rows, total] = await Promise.all([
+  const kelas = (query.kelas ?? "").trim().slice(0, 32);
+  const jk = query.jk ?? "";
+  const status = query.status ?? "";
+
+  const conditions: Record<string, unknown>[] = [];
+  if (search) {
+    conditions.push({
+      OR: [
+        { nama_lengkap: { contains: search } },
+        { nis: { contains: search } },
+        ...(recapOnly ? [] : [{ nik: { contains: search } }, { kelas: { contains: search } }]),
+      ],
+    });
+  }
+  if (kelas === "X" || kelas === "XI" || kelas === "XII") {
+    conditions.push({ kelas: { startsWith: kelas + " " } });
+  } else if (kelas) {
+    conditions.push({ kelas });
+  }
+  if (jk === "laki-laki") conditions.push({ jenis_kelamin: "laki_laki" });
+  else if (jk === "perempuan") conditions.push({ jenis_kelamin: "perempuan" });
+  else if (jk === "kosong") conditions.push({ jenis_kelamin: null });
+  if (status === "aktif" || status === "tidak aktif") {
+    conditions.push({ status });
+  }
+
+  const where = conditions.length ? { AND: conditions } : {};
+  const [rows, total, rawClasses] = await Promise.all([
     db.siswa.findMany({
       where, orderBy: { nis: "asc" }, skip: (page - 1) * 20, take: 20,
       include: { user: { select: { id: true, username: true, role: true } } },
     }),
     db.siswa.count({ where }),
+    recapOnly
+      ? []
+      : db.siswa.findMany({
+          where: { kelas: { not: null } },
+          distinct: ["kelas"],
+          select: { kelas: true },
+        }),
   ]);
-  return { siswas: pagination(rows, total, page, recapOnly ? "/rekap/siswa" : "/siswa", query), filters: { search } };
+  const kelasList = rawClasses.map((r) => r.kelas ?? "").filter(Boolean).sort(sortClasses);
+  return {
+    siswas: pagination(rows, total, page, recapOnly ? "/rekap/siswa" : "/siswa", query),
+    kelasList,
+    filters: { search, kelas, jk, status },
+  };
 }
 
 export async function loadPage(page: PageName, actor: Actor, query: Record<string, string>) {

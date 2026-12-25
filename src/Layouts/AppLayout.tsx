@@ -235,9 +235,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
             {/* Sidebar Desktop */}
             <aside
-                className={`hidden md:flex md:flex-col md:fixed md:left-0 md:top-0 md:h-full md:bg-white md:shadow-xl z-20 transition-all duration-300 rounded-r-3xl ${sidebarCollapsed ? "w-20" : "w-60"}`}
+                className={`hidden md:flex md:flex-col md:fixed md:left-0 md:top-0 md:h-full md:bg-white md:shadow-xl dark:md:border-r dark:md:border-[#2e2849] z-20 transition-all duration-300 rounded-r-3xl ${sidebarCollapsed ? "w-20" : "w-60"}`}
             >
-                <div className="p-4 flex items-center justify-center shrink-0">
+                <div className="px-4 py-5 flex items-center justify-center shrink-0">
                     <img
                         src="/images/icon.webp"
                         alt="Logo"
@@ -246,7 +246,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 </div>
                 <button
                     onClick={toggleSidebar}
-                    className="absolute -right-3 top-16 w-6 h-6 bg-white shadow-md rounded-full flex items-center justify-center text-xs text-slate-400 hover:text-brand"
+                    className="absolute -right-3 top-[22px] w-6 h-6 bg-white border border-slate-200 dark:border-[#2e2849] shadow-md rounded-full flex items-center justify-center text-xs text-slate-400 hover:text-brand transition-colors"
                     aria-label="Toggle sidebar"
                 >
                     {sidebarCollapsed ? (

@@ -10,6 +10,21 @@ export default function Index() {
     const { rpps, gurus, isAdmin, isGuru, myGuruId } = usePage<{ rpps: LessonPlan[]; gurus: Pick<Teacher, "id" | "nama_lengkap">[]; isAdmin: boolean; isGuru: boolean; myGuruId: string | null }>().props;
     const [showModal, setShowModal] = useState(false);
     const [editData, setEditData] = useState<LessonPlan | null>(null);
+    const [searchText, setSearchText] = useState("");
+    const [guruFilter, setGuruFilter] = useState("");
+
+    const guruOptions = Array.from(
+        new Map(rpps.map((r) => [r.guru_id, r.guru?.nama_lengkap ?? "-"])).entries(),
+    ).sort((a, b) => a[1].localeCompare(b[1], "id"));
+
+    const filteredRpps = rpps.filter((rpp) => {
+        const q = searchText.trim().toLowerCase();
+        if (q && !rpp.mata_pelajaran.toLowerCase().includes(q) && !(rpp.guru?.nama_lengkap ?? "").toLowerCase().includes(q)) {
+            return false;
+        }
+        if (guruFilter && rpp.guru_id !== guruFilter) return false;
+        return true;
+    });
 
     const { data, setData, post, put, reset, processing, errors } = useForm({
         mata_pelajaran: "",
@@ -85,13 +100,36 @@ export default function Index() {
                     </button>
                 </div>
 
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
+                    <input
+                        type="text"
+                        placeholder="Cari mata pelajaran..."
+                        value={searchText}
+                        onChange={(e) => setSearchText(e.target.value)}
+                        className="sm:col-span-2 border border-slate-200 rounded-2xl px-4 py-2.5 text-sm bg-white outline-none focus:border-brand focus:ring-2 focus:ring-violet-100"
+                    />
+                    <select
+                        aria-label="Filter guru Modul Ajar"
+                        value={guruFilter}
+                        onChange={(e) => setGuruFilter(e.target.value)}
+                        className="w-full border border-slate-200 rounded-2xl px-4 py-2.5 text-sm bg-white outline-none focus:border-brand focus:ring-2 focus:ring-violet-100"
+                    >
+                        <option value="">Semua Guru</option>
+                        {guruOptions.map(([id, nama]) => (
+                            <option key={id} value={id}>
+                                {nama}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {rpps.length === 0 && (
+                    {filteredRpps.length === 0 && (
                         <p className="text-center text-slate-400 py-10 md:col-span-2">
-                            Belum ada Modul Ajar
+                            {rpps.length === 0 ? "Belum ada Modul Ajar" : "Tidak ada Modul Ajar sesuai filter"}
                         </p>
                     )}
-                    {rpps.map((rpp) => (
+                    {filteredRpps.map((rpp) => (
                         <div
                             key={rpp.id}
                             className="rounded-[30px] border border-violet-100 bg-white p-4 shadow-2xl"

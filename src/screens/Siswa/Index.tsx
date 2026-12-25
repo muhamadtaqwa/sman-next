@@ -14,11 +14,14 @@ import {
 } from "@/Services/Wilayah";
 
 export default function Index() {
-    const { siswas, filters, auth } = usePage<StudentListProps & AuthProps>().props;
+    const { siswas, kelasList = [], filters, auth } = usePage<StudentListProps & AuthProps>().props;
     const isAdmin = auth.user.role === "admin";
     const [showModal, setShowModal] = useState(false);
     const [editData, setEditData] = useState<Student | null>(null);
     const [search, setSearch] = useState(filters.search || "");
+    const [kelasFilter, setKelasFilter] = useState(filters.kelas || "");
+    const [jkFilter, setJkFilter] = useState(filters.jk || "");
+    const [statusFilter, setStatusFilter] = useState(filters.status || "");
 
     const [provinsiList, setProvinsiList] = useState<Wilayah[]>([]);
     const [kabupatenList, setKabupatenList] = useState<Wilayah[]>([]);
@@ -125,15 +128,31 @@ export default function Index() {
         if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
     }, []);
 
+    useEffect(() => {
+        setSearch(filters.search || "");
+        setKelasFilter(filters.kelas || "");
+        setJkFilter(filters.jk || "");
+        setStatusFilter(filters.status || "");
+    }, [filters.search, filters.kelas, filters.jk, filters.status]);
+
+    const applyFilters = (next: { search?: string; kelas?: string; jk?: string; status?: string }) => {
+        router.get(
+            "/siswa",
+            {
+                search: next.search ?? search,
+                kelas: next.kelas ?? kelasFilter,
+                jk: next.jk ?? jkFilter,
+                status: next.status ?? statusFilter,
+            },
+            { preserveState: true, replace: true },
+        );
+    };
+
     const handleSearch = (value: string) => {
         setSearch(value);
         if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
         searchTimerRef.current = setTimeout(() => {
-            router.get(
-                "/siswa",
-                { search: value },
-                { preserveState: true, replace: true },
-            );
+            applyFilters({ search: value });
         }, 300);
     };
 
@@ -230,7 +249,7 @@ export default function Index() {
                     )}
                 </div>
 
-                <div className="mb-4">
+                <div className="space-y-2 mb-4">
                     <input
                         type="text"
                         placeholder="Cari nama atau NISN..."
@@ -238,6 +257,57 @@ export default function Index() {
                         onChange={(e) => handleSearch(e.target.value)}
                         className="w-full border border-slate-200 rounded-2xl px-5 py-3 text-sm focus:border-brand focus:ring-4 focus:ring-violet-100 outline-none"
                     />
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <select
+                            aria-label="Filter kelas"
+                            value={kelasFilter}
+                            onChange={(e) => {
+                                const val = e.target.value;
+                                setKelasFilter(val);
+                                applyFilters({ kelas: val });
+                            }}
+                            className="w-full border border-slate-200 rounded-2xl px-4 py-2.5 text-sm bg-white outline-none focus:border-brand"
+                        >
+                            <option value="">Semua Kelas</option>
+                            <option value="X">Semua Kelas X</option>
+                            <option value="XI">Semua Kelas XI</option>
+                            <option value="XII">Semua Kelas XII</option>
+                            {kelasList.map((k) => (
+                                <option key={k} value={k}>
+                                    {k}
+                                </option>
+                            ))}
+                        </select>
+                        <select
+                            aria-label="Filter jenis kelamin"
+                            value={jkFilter}
+                            onChange={(e) => {
+                                const val = e.target.value;
+                                setJkFilter(val);
+                                applyFilters({ jk: val });
+                            }}
+                            className="w-full border border-slate-200 rounded-2xl px-4 py-2.5 text-sm bg-white outline-none focus:border-brand"
+                        >
+                            <option value="">Semua JK</option>
+                            <option value="laki-laki">Laki-laki</option>
+                            <option value="perempuan">Perempuan</option>
+                            <option value="kosong">Belum Diisi</option>
+                        </select>
+                        <select
+                            aria-label="Filter status siswa"
+                            value={statusFilter}
+                            onChange={(e) => {
+                                const val = e.target.value;
+                                setStatusFilter(val);
+                                applyFilters({ status: val });
+                            }}
+                            className="w-full border border-slate-200 rounded-2xl px-4 py-2.5 text-sm bg-white outline-none focus:border-brand"
+                        >
+                            <option value="">Semua Status</option>
+                            <option value="aktif">Aktif</option>
+                            <option value="tidak aktif">Tidak Aktif</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

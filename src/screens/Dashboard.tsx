@@ -165,21 +165,23 @@ export default function Dashboard() {
                 </div>
             </div>
 
-            {/* Grid 8 Kegiatan Hari Ini */}
-            <div className="rounded-2xl border border-violet-100 bg-white p-4 shadow-sm">
-                <div className="flex items-center justify-between mb-3">
-                    <h2 className="text-sm font-bold text-slate-700">
-                        Rekap Kegiatan Hari Ini
-                    </h2>
-                    <Link
-                        href={`/presensi-siswa?kegiatan=${filter.kegiatan}${filter.kelas ? `&kelas=${encodeURIComponent(filter.kelas)}` : ""}`}
-                        className="text-[11px] font-semibold text-brand hover:underline"
-                    >
-                        Detail
-                    </Link>
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    {rekapKegiatanHariIni.map((item) => {
+            {/* Rekap Kegiatan & Grafik Mingguan — Kanan-Kiri di Desktop */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+                {/* Grid 8 Kegiatan Hari Ini */}
+                <div className="rounded-2xl border border-violet-100 bg-white p-4 shadow-sm flex flex-col">
+                    <div className="flex items-center justify-between mb-3">
+                        <h2 className="text-sm font-bold text-slate-700">
+                            Rekap Kegiatan Hari Ini
+                        </h2>
+                        <Link
+                            href={`/presensi-siswa?kegiatan=${filter.kegiatan}${filter.kelas ? `&kelas=${encodeURIComponent(filter.kelas)}` : ""}`}
+                            className="text-[11px] font-semibold text-brand hover:underline"
+                        >
+                            Detail
+                        </Link>
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2 flex-1">
+                        {rekapKegiatanHariIni.map((item) => {
                         const isSelected = filter.kegiatan === item.code;
                         const color = pctColor(item.persen);
                         return (
@@ -219,62 +221,65 @@ export default function Dashboard() {
                 </div>
             </div>
 
-            {/* Filter Bar + Grafik Mingguan */}
-            <div className="rounded-2xl border border-violet-100 bg-white p-4 shadow-sm">
-                <div className="flex flex-col gap-2 mb-3">
-                    <h2 className="text-sm font-bold text-slate-700">
-                        Grafik {filter.kegiatanLabel} Minggu Ini
-                        {filter.kelas ? ` • ${filter.kelas === "X" || filter.kelas === "XI" || filter.kelas === "XII" ? `Kelas ${filter.kelas}` : filter.kelas}` : ""}
-                    </h2>
-                    <div className="grid grid-cols-2 gap-2 w-full">
-                        <select
-                            aria-label="Filter kegiatan grafik"
-                            value={filter.kegiatan}
-                            onChange={(e) => updateFilter({ kegiatan: e.target.value })}
-                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 outline-none focus:border-brand"
-                        >
-                            {rekapKegiatanHariIni.map((item) => (
-                                <option key={item.code} value={item.code}>
-                                    {item.label}
-                                </option>
-                            ))}
-                        </select>
-                        <select
-                            aria-label="Filter kelas grafik"
-                            value={filter.kelas}
-                            onChange={(e) => updateFilter({ kelas: e.target.value })}
-                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 outline-none focus:border-brand"
-                        >
-                            <option value="">Semua Kelas</option>
-                            <option value="X">Semua Kelas X</option>
-                            <option value="XI">Semua Kelas XI</option>
-                            <option value="XII">Semua Kelas XII</option>
-                            {daftarKelas.map((k) => (
-                                <option key={k} value={k}>
-                                    {k}
-                                </option>
-                            ))}
-                        </select>
+                {/* Filter Bar + Grafik Mingguan */}
+                <div className="rounded-2xl border border-violet-100 bg-white p-4 shadow-sm flex flex-col">
+                    <div className="flex flex-col gap-2 mb-3">
+                        <h2 className="text-sm font-bold text-slate-700">
+                            Grafik {filter.kegiatanLabel} Minggu Ini
+                            {filter.kelas ? ` • ${filter.kelas === "X" || filter.kelas === "XI" || filter.kelas === "XII" ? `Kelas ${filter.kelas}` : filter.kelas}` : ""}
+                        </h2>
+                        <div className="grid grid-cols-2 gap-2 w-full">
+                            <select
+                                aria-label="Filter kegiatan grafik"
+                                value={filter.kegiatan}
+                                onChange={(e) => updateFilter({ kegiatan: e.target.value })}
+                                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 outline-none focus:border-brand"
+                            >
+                                {rekapKegiatanHariIni.map((item) => (
+                                    <option key={item.code} value={item.code}>
+                                        {item.label}
+                                    </option>
+                                ))}
+                            </select>
+                            <select
+                                aria-label="Filter kelas grafik"
+                                value={filter.kelas}
+                                onChange={(e) => updateFilter({ kelas: e.target.value })}
+                                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 outline-none focus:border-brand"
+                            >
+                                <option value="">Semua Kelas</option>
+                                <option value="X">Semua Kelas X</option>
+                                <option value="XI">Semua Kelas XI</option>
+                                <option value="XII">Semua Kelas XII</option>
+                                {daftarKelas.map((k) => (
+                                    <option key={k} value={k}>
+                                        {k}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                    </div>
+                    <div className="flex-1 min-h-[240px]">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <BarChart data={chartData}>
+                                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                                <XAxis dataKey="hari" tick={{ fontSize: 11 }} tickFormatter={(h) => String(h).slice(0, 3)} />
+                                <Tooltip />
+                                <Legend
+                                    wrapperStyle={{ fontSize: "11px" }}
+                                    iconSize={9}
+                                    formatter={(value) => (
+                                        <span style={{ fontSize: "11px", lineHeight: 1 }}>
+                                            {value}
+                                        </span>
+                                    )}
+                                />
+                                <Bar dataKey="hadir" name="Hadir" fill="#10b981" radius={[4, 4, 0, 0]} />
+                                <Bar dataKey="tidak" name="Belum" fill="#ef4444" radius={[4, 4, 0, 0]} />
+                            </BarChart>
+                        </ResponsiveContainer>
                     </div>
                 </div>
-                <ResponsiveContainer width="100%" height={220}>
-                    <BarChart data={chartData}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                        <XAxis dataKey="hari" tick={{ fontSize: 11 }} />
-                        <Tooltip />
-                        <Legend
-                            wrapperStyle={{ fontSize: "11px" }}
-                            iconSize={9}
-                            formatter={(value) => (
-                                <span style={{ fontSize: "11px", lineHeight: 1 }}>
-                                    {value}
-                                </span>
-                            )}
-                        />
-                        <Bar dataKey="hadir" name="Hadir" fill="#10b981" radius={[4, 4, 0, 0]} />
-                        <Bar dataKey="tidak" name="Belum" fill="#ef4444" radius={[4, 4, 0, 0]} />
-                    </BarChart>
-                </ResponsiveContainer>
             </div>
 
             {/* Rekap Per Kelas Hari Ini */}

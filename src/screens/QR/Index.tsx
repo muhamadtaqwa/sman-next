@@ -219,7 +219,8 @@ export default function Index() {
                 {
                     fps: 10,
                     qrbox: (viewfinderWidth, viewfinderHeight) => {
-                        const side = Math.floor(Math.min(viewfinderWidth, viewfinderHeight) * 0.9);
+                        const min = Math.min(viewfinderWidth, viewfinderHeight);
+                        const side = min >= 56 ? Math.floor(min * 0.9) : 50;
                         return { width: side, height: side };
                     },
                 },
