@@ -23,6 +23,8 @@ import {
   X,
 } from "lucide-react";
 import { useAppRouter } from "@/lib/api-client";
+import { m } from "framer-motion";
+import { PageTransition } from "@/components/motion";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 type ShellRole = "admin" | "guru" | "siswa";
@@ -315,7 +317,9 @@ export function AppShell({ role, children }: { role: ShellRole; children: ReactN
 
       {/* Main Content */}
       <main className={`pb-24 md:pb-6 transition-all duration-300 ${sidebarCollapsed ? "md:ml-20" : "md:ml-60"}`}>
-        <div className="p-4 md:p-6">{children}</div>
+        <div className="p-4 md:p-6">
+          <PageTransition>{children}</PageTransition>
+        </div>
       </main>
 
       {/* Bottom Nav Mobile */}
@@ -324,11 +328,12 @@ export function AppShell({ role, children }: { role: ShellRole; children: ReactN
           {bottomNav.map((b) =>
             b.isCenter ? (
               <Link key={b.path} href={b.path} className="flex flex-col items-center -mt-7 relative z-10">
-                <div
+                <m.div
+                  whileTap={{ scale: 0.9 }}
                   className={`w-16 h-16 rounded-full flex items-center justify-center shadow-2xl border-4 border-white transition-all bg-gradient-to-r from-brand to-brand-highlight ${isActive(b.path) ? "scale-110" : ""}`}
                 >
                   <b.icon className="w-6 h-6 text-white" />
-                </div>
+                </m.div>
                 <span className={`text-[10px] font-bold mt-0.5 ${isActive(b.path) ? "text-brand" : "text-slate-400"}`}>
                   {b.label}
                 </span>

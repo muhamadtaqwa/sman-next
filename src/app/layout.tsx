@@ -3,6 +3,7 @@ import { Poppins } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
 import { PwaRegister } from "@/components/pwa-register";
+import { MotionProvider } from "@/components/motion";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -36,7 +37,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body className="antialiased">
         <PwaRegister />
-        {children}
+        <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
   );

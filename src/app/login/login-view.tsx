@@ -6,7 +6,9 @@ import { Toaster } from "react-hot-toast";
 import { useActionForm } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { m } from "framer-motion";
 import { Eye, EyeOff } from "lucide-react";
+import { smoothEase } from "@/components/motion";
 
 export default function Login() {
     const [showPassword, setShowPassword] = useState(false);
@@ -37,7 +39,12 @@ export default function Login() {
 
             <div className="relative w-full max-w-4xl">
                 <div className="grid md:grid-cols-2 md:gap-0 items-center">
-                    <div className="hidden md:flex flex-col items-center justify-center p-10 text-center">
+                    <m.div
+                        initial={{ opacity: 0, x: -16 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.32, ease: smoothEase }}
+                        className="hidden md:flex flex-col items-center justify-center p-10 text-center"
+                    >
                         <img
                             src="/images/icon.webp"
                             alt="Logo Sekolah"
@@ -52,9 +59,14 @@ export default function Login() {
                         <p className="mt-6 text-xs text-slate-400">
                             © {new Date().getFullYear()} SMAN 13 Semarang
                         </p>
-                    </div>
+                    </m.div>
 
-                    <div className="w-full max-w-md mx-auto md:mx-0 md:ml-auto">
+                    <m.div
+                        initial={{ opacity: 0, y: 16 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.32, delay: 0.05, ease: smoothEase }}
+                        className="w-full max-w-md mx-auto md:mx-0 md:ml-auto"
+                    >
                         <div className="mb-8 text-center md:hidden">
                             <img
                                 src="/images/icon.webp"
@@ -194,19 +206,27 @@ export default function Login() {
                         <p className="mt-6 text-center text-sm text-slate-500 md:hidden">
                             © {new Date().getFullYear()} SMAN 13 Semarang
                         </p>
-                    </div>
+                    </m.div>
                 </div>
             </div>
 
             {/* Lupa Password Modal */}
             {showLupa && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                    <div
+                    <m.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ duration: 0.16 }}
                         className="absolute inset-0 bg-black/50"
                         onClick={() => setShowLupa(false)}
                         aria-hidden="true"
-                    ></div>
-                    <div className="relative bg-white rounded-[30px] shadow-2xl w-full max-w-sm p-8 border border-violet-100 text-center">
+                    />
+                    <m.div
+                        initial={{ opacity: 0, scale: 0.94, y: 8 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        transition={{ duration: 0.2, ease: smoothEase }}
+                        className="relative bg-white rounded-[30px] shadow-2xl w-full max-w-sm p-8 border border-violet-100 text-center"
+                    >
                         <h3 className="font-semibold text-lg">
                             Lupa Password?
                         </h3>
@@ -222,7 +242,7 @@ export default function Login() {
                         >
                             Tutup
                         </button>
-                    </div>
+                    </m.div>
                 </div>
             )}
         </div>

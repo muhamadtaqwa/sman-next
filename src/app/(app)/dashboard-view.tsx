@@ -3,6 +3,7 @@
 import type { DashboardProps, AuthProps } from "@/lib/screen-data";
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { FadeUp } from "@/components/motion";
 import { useAppRouter } from "@/lib/api-client";
 import {
     BarChart,
@@ -148,7 +149,7 @@ export default function DashboardView({
     const renderStaffRecap = (chartData: DashboardProps["grafikSiswaAdmin"]) => (
         <>
             {/* 8 Kartu Statistik Utama */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <FadeUp delay={0.05} className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 <div className="rounded-2xl border border-violet-100 bg-white p-3 shadow-sm">
                     <p className="text-[11px] text-slate-400">Total Siswa</p>
                     <p className="mt-1 text-lg font-bold text-brand">
@@ -202,10 +203,10 @@ export default function DashboardView({
                         {stats?.totalKunjungan || 0}
                     </p>
                 </div>
-            </div>
+            </FadeUp>
 
             {/* Rekap Kegiatan & Grafik Mingguan — Kanan-Kiri di Desktop */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+            <FadeUp delay={0.1} className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
                 {/* Grid 8 Kegiatan Hari Ini */}
                 <div className="rounded-2xl border border-violet-100 bg-white p-4 shadow-sm flex flex-col">
                     <div className="flex items-center justify-between mb-3">
@@ -319,10 +320,10 @@ export default function DashboardView({
                         </ResponsiveContainer>
                     </div>
                 </div>
-            </div>
+            </FadeUp>
 
             {/* Rekap Per Kelas Hari Ini */}
-            <div className="rounded-2xl border border-violet-100 bg-white p-4 shadow-sm">
+            <FadeUp delay={0.15} className="rounded-2xl border border-violet-100 bg-white p-4 shadow-sm">
                 <div className="flex flex-col gap-2 mb-3">
                     <h2 className="text-sm font-bold text-slate-700">
                         Rekap Per Kelas — {filter.kegiatanLabel}
@@ -401,10 +402,10 @@ export default function DashboardView({
                         })}
                     </div>
                 )}
-            </div>
+            </FadeUp>
 
             {/* Aktivitas Terbaru */}
-            <div className="rounded-2xl border border-violet-100 bg-white p-4 shadow-sm">
+            <FadeUp delay={0.2} className="rounded-2xl border border-violet-100 bg-white p-4 shadow-sm">
                 <h2 className="text-sm font-bold text-slate-700 mb-2">
                     Aktivitas Terbaru
                 </h2>
@@ -430,7 +431,7 @@ export default function DashboardView({
                             </div>
                         ))}
                 </div>
-            </div>
+            </FadeUp>
         </>
     );
 
