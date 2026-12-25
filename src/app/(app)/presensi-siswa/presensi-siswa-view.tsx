@@ -55,8 +55,7 @@ export default function PresensiSiswaView({
         if (nextKegiatan !== "kehadiran") setStatusFilter("");
         router.get(
             "/presensi-siswa",
-            { tanggal: selectedDate, mode: activeMode, bulan, tahun, kegiatan: nextKegiatan, kelas: selectedKelas },
-            { preserveState: true },
+            { tanggal: selectedDate, mode: activeMode, bulan, tahun, kegiatan: nextKegiatan, kelas: selectedKelas }
         );
     };
 
@@ -64,40 +63,35 @@ export default function PresensiSiswaView({
         const nextKelas = e.target.value;
         router.get(
             "/presensi-siswa",
-            { tanggal: selectedDate, mode: activeMode, bulan, tahun, kegiatan: selectedKegiatan, kelas: nextKelas },
-            { preserveState: true },
+            { tanggal: selectedDate, mode: activeMode, bulan, tahun, kegiatan: selectedKegiatan, kelas: nextKelas }
         );
     };
 
     const handleDateChange = (e: ChangeEvent<HTMLInputElement>) => {
         router.get(
             "/presensi-siswa",
-            { tanggal: e.target.value, mode: activeMode, kegiatan: selectedKegiatan, kelas: selectedKelas },
-            { preserveState: true },
+            { tanggal: e.target.value, mode: activeMode, kegiatan: selectedKegiatan, kelas: selectedKelas }
         );
     };
 
     const handleModeChange = (m: string) => {
         router.get(
             "/presensi-siswa",
-            { mode: m, tanggal: selectedDate, bulan, tahun, kegiatan: selectedKegiatan, kelas: selectedKelas },
-            { preserveState: true },
+            { mode: m, tanggal: selectedDate, bulan, tahun, kegiatan: selectedKegiatan, kelas: selectedKelas }
         );
     };
 
     const handleBulanChange = (e: ChangeEvent<HTMLSelectElement>) => {
         router.get(
             "/presensi-siswa",
-            { mode: "bulanan", bulan: e.target.value, tahun, kegiatan: selectedKegiatan, kelas: selectedKelas },
-            { preserveState: true },
+            { mode: "bulanan", bulan: e.target.value, tahun, kegiatan: selectedKegiatan, kelas: selectedKelas }
         );
     };
 
     const handleTahunChange = (e: ChangeEvent<HTMLSelectElement>) => {
         router.get(
             "/presensi-siswa",
-            { mode: "bulanan", bulan, tahun: e.target.value, kegiatan: selectedKegiatan, kelas: selectedKelas },
-            { preserveState: true },
+            { mode: "bulanan", bulan, tahun: e.target.value, kegiatan: selectedKegiatan, kelas: selectedKelas }
         );
     };
 
@@ -249,7 +243,7 @@ export default function PresensiSiswaView({
                                 {filteredHadir.map((p) => (
                                     <div
                                         key={p.id}
-                                        className="rounded-2xl border border-violet-100 bg-white px-4 py-2.5 shadow-sm"
+                                        className="rounded-2xl border border-violet-100 bg-white px-4 py-2 shadow-sm"
                                     >
                                         <div className="flex items-center justify-between mb-2 gap-2">
                                             <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -318,7 +312,7 @@ export default function PresensiSiswaView({
                                 {filteredTidakHadir.map((p) => (
                                     <div
                                         key={p.nis}
-                                        className="rounded-2xl border border-violet-100 bg-white px-4 py-2.5 shadow-sm"
+                                        className="rounded-2xl border border-violet-100 bg-white px-4 py-2 shadow-sm"
                                     >
                                         <div className="flex items-center gap-2 min-w-0">
                                             <div className="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center text-white font-bold text-xs shrink-0">
@@ -354,7 +348,7 @@ export default function PresensiSiswaView({
                         {filteredRekap.map((r) => (
                             <div
                                 key={r.nis}
-                                className="rounded-2xl border border-violet-100 bg-white px-4 py-2.5 shadow-sm"
+                                className="rounded-2xl border border-violet-100 bg-white px-4 py-2 shadow-sm"
                             >
                                 <div className="flex items-center justify-between gap-2">
                                     <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -453,7 +447,7 @@ export default function PresensiSiswaView({
                             {filteredRekap.map((r) => (
                                 <div
                                     key={r.nis}
-                                    className="rounded-2xl border border-violet-100 bg-white px-4 py-2.5 shadow-sm"
+                                    className="rounded-2xl border border-violet-100 bg-white px-4 py-2 shadow-sm"
                                 >
                                     <div className="flex items-center justify-between gap-2">
                                         <div className="flex items-center gap-2 min-w-0 flex-1">

@@ -137,7 +137,7 @@ export default function PembayaranView({ pembayaran, siswas, jenisPembayaran, fi
             router.get(
                 "/pembayaran",
                 { search: value, jenis: filters.jenis || "", status: statusFilter },
-                { preserveState: true, replace: true },
+                { replace: true },
             );
         }, 300);
     };
@@ -147,7 +147,7 @@ export default function PembayaranView({ pembayaran, siswas, jenisPembayaran, fi
         router.get(
             "/pembayaran",
             { status: value, jenis: filters.jenis || "", search: search },
-            { preserveState: true, replace: true },
+            { replace: true },
         );
     };
 
@@ -309,7 +309,7 @@ export default function PembayaranView({ pembayaran, siswas, jenisPembayaran, fi
                                     status: statusFilter,
                                     search: search,
                                 },
-                                { preserveState: true, replace: true },
+                                { replace: true },
                             );
                         }}
                         className="border border-slate-200 rounded-2xl px-4 py-2.5 text-sm bg-white outline-none"
@@ -578,7 +578,7 @@ export default function PembayaranView({ pembayaran, siswas, jenisPembayaran, fi
                         return (
                             <div
                                 key={p.id}
-                                className="rounded-[30px] border border-violet-100 bg-white p-4 shadow-2xl"
+                                className="rounded-[30px] border border-violet-100 bg-white px-4 py-2.5 shadow-2xl"
                             >
                                 <div className="flex items-center justify-between mb-2">
                                     <div className="flex items-center gap-2">
@@ -722,8 +722,7 @@ export default function PembayaranView({ pembayaran, siswas, jenisPembayaran, fi
                             onClick={() =>
                                 router.get(
                                     pembayaran.prev_page_url,
-                                    {},
-                                    { preserveState: true },
+                                    {}
                                 )
                             }
                             disabled={!pembayaran.prev_page_url}
@@ -739,8 +738,7 @@ export default function PembayaranView({ pembayaran, siswas, jenisPembayaran, fi
                             onClick={() =>
                                 router.get(
                                     pembayaran.next_page_url,
-                                    {},
-                                    { preserveState: true },
+                                    {}
                                 )
                             }
                             disabled={!pembayaran.next_page_url}

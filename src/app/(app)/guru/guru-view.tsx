@@ -153,7 +153,7 @@ export default function GuruView({ gurus, auth }: { gurus: Teacher[] } & AuthPro
                     {filtered.map((u) => (
                         <div
                             key={u.id}
-                            className="rounded-[30px] border border-violet-100 bg-white p-4 shadow-2xl hover:shadow-xl transition-shadow"
+                            className="rounded-[30px] border border-violet-100 bg-white px-4 py-2.5 shadow-2xl hover:shadow-xl transition-shadow"
                         >
                             <div className="flex items-center justify-between mb-2">
                                 <div className="flex items-center gap-2">

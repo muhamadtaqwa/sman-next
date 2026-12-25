@@ -163,7 +163,7 @@ export default function TimelineView({ timeline, auth }: { timeline: Agenda[] } 
                     {timeline.map((item) => (
                         <div key={item.id} className="relative">
                             <div className="absolute -left-[31px] top-6 w-4 h-4 bg-brand rounded-full border-2 border-white shadow"></div>
-                            <div className="bg-white rounded-2xl border border-violet-100 shadow-sm p-3">
+                            <div className="bg-white rounded-2xl border border-violet-100 shadow-sm px-3 py-2">
                                 <div className="flex justify-between items-start">
                                     <div className="flex-1">
                                         <p className="text-[11px] text-brand font-medium">

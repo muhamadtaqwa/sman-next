@@ -25,9 +25,23 @@ body {
     transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+/* Tingkatkan keterbacaan label abu-abu di mode terang (WCAG AA) */
+html:not(.dark) .text-slate-400 {
+    color: #64748b;
+}
+
 /* ===== Dark Mode Palette (Violet-Slate) ===== */
 html.dark body {
     color: #f1f5f9;
+}
+
+/* Redam gradasi ungu di mode gelap agar lebih adem di mata */
+html.dark .bg-gradient-to-r.from-brand.to-brand-highlight {
+    background-image: linear-gradient(to right, #4c1d95, #6d28d9) !important;
+}
+
+html.dark .bg-gradient-to-br.from-brand.to-brand-highlight {
+    background-image: linear-gradient(to bottom right, #4c1d95, #6d28d9) !important;
 }
 
 html.dark .bg-white,

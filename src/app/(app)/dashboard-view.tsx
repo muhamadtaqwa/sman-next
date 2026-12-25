@@ -63,16 +63,16 @@ function LiveClock() {
     if (!time) {
         return (
             <>
-                <p className="text-xs text-white/80">--:--:-- WIB</p>
-                <p className="text-xs text-white/80">&nbsp;</p>
-                <p className="text-xs text-white/80">&nbsp;</p>
+                <p className="text-xs text-white/90">--:--:-- WIB</p>
+                <p className="text-xs text-white/90">&nbsp;</p>
+                <p className="text-xs text-white/90">&nbsp;</p>
             </>
         );
     }
     const hijri = formatHijri(time);
     return (
         <>
-            <p className="text-xs text-white/80">
+            <p className="text-xs text-white/90">
                 {time.toLocaleTimeString("id-ID", {
                     hour: "2-digit",
                     minute: "2-digit",
@@ -81,7 +81,7 @@ function LiveClock() {
                 })}{" "}
                 WIB
             </p>
-            <p className="text-xs text-white/80">
+            <p className="text-xs text-white/90">
                 {time.toLocaleDateString("id-ID", {
                     weekday: "long",
                     day: "numeric",
@@ -90,7 +90,7 @@ function LiveClock() {
                     timeZone: "Asia/Jakarta",
                 })}
             </p>
-            {hijri && <p className="text-xs text-white/80">{hijri}</p>}
+            {hijri && <p className="text-xs text-white/90">{hijri}</p>}
         </>
     );
 }
@@ -126,7 +126,7 @@ export default function DashboardView({
                 kegiatan: next.kegiatan ?? filter.kegiatan,
                 kelas: next.kelas ?? filter.kelas,
             },
-            { preserveState: true, preserveScroll: true, replace: true },
+            { preserveScroll: true, replace: true },
         );
     };
 
@@ -153,19 +153,19 @@ export default function DashboardView({
         <>
             {/* 8 Kartu Statistik Utama */}
             <FadeUp delay={0.05} className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <div className="rounded-2xl border border-violet-100 bg-white p-3 shadow-sm">
+                <div className="rounded-2xl border border-violet-100 bg-white px-3 py-2 shadow-sm">
                     <p className="text-[11px] text-slate-400">Total Siswa</p>
                     <p className="mt-1 text-lg font-bold text-brand">
                         {stats?.totalSiswa || 0}
                     </p>
                 </div>
-                <div className="rounded-2xl border border-violet-100 bg-white p-3 shadow-sm">
+                <div className="rounded-2xl border border-violet-100 bg-white px-3 py-2 shadow-sm">
                     <p className="text-[11px] text-slate-400">Total Kelas</p>
                     <p className="mt-1 text-lg font-bold text-brand">
                         {stats?.totalKelas || 0}
                     </p>
                 </div>
-                <div className="rounded-2xl border border-violet-100 bg-white p-3 shadow-sm">
+                <div className="rounded-2xl border border-violet-100 bg-white px-3 py-2 shadow-sm">
                     <p className="text-[11px] text-slate-400">Hadir Hari Ini</p>
                     <div className="mt-1 flex items-baseline gap-1.5">
                         <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
@@ -176,31 +176,31 @@ export default function DashboardView({
                         </span>
                     </div>
                 </div>
-                <div className="rounded-2xl border border-violet-100 bg-white p-3 shadow-sm">
+                <div className="rounded-2xl border border-violet-100 bg-white px-3 py-2 shadow-sm">
                     <p className="text-[11px] text-slate-400">Terlambat Hari Ini</p>
                     <p className="mt-1 text-lg font-bold text-amber-600 dark:text-amber-400">
                         {stats?.terlambatHariIni || 0}
                     </p>
                 </div>
-                <div className="rounded-2xl border border-violet-100 bg-white p-3 shadow-sm">
+                <div className="rounded-2xl border border-violet-100 bg-white px-3 py-2 shadow-sm">
                     <p className="text-[11px] text-slate-400">User Aktif</p>
                     <p className="mt-1 text-lg font-bold text-emerald-600 dark:text-emerald-400">
                         {stats?.userAktif || 0}
                     </p>
                 </div>
-                <div className="rounded-2xl border border-violet-100 bg-white p-3 shadow-sm">
+                <div className="rounded-2xl border border-violet-100 bg-white px-3 py-2 shadow-sm">
                     <p className="text-[11px] text-slate-400">Total User</p>
                     <p className="mt-1 text-lg font-bold text-brand">
                         {stats?.totalUser || 0}
                     </p>
                 </div>
-                <div className="rounded-2xl border border-violet-100 bg-white p-3 shadow-sm">
+                <div className="rounded-2xl border border-violet-100 bg-white px-3 py-2 shadow-sm">
                     <p className="text-[11px] text-slate-400">Kunjungan Hari Ini</p>
                     <p className="mt-1 text-lg font-bold text-brand">
                         {stats?.kunjunganHariIni || 0}
                     </p>
                 </div>
-                <div className="rounded-2xl border border-violet-100 bg-white p-3 shadow-sm">
+                <div className="rounded-2xl border border-violet-100 bg-white px-3 py-2 shadow-sm">
                     <p className="text-[11px] text-slate-400">Total Kunjungan</p>
                     <p className="mt-1 text-lg font-bold text-brand">
                         {stats?.totalKunjungan || 0}
@@ -211,7 +211,7 @@ export default function DashboardView({
             {/* Rekap Kegiatan & Grafik Mingguan — Kanan-Kiri di Desktop */}
             <FadeUp delay={0.1} className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
                 {/* Grid 8 Kegiatan Hari Ini */}
-                <div className="rounded-2xl border border-violet-100 bg-white p-4 shadow-sm flex flex-col">
+                <div className="rounded-2xl border border-violet-100 bg-white px-4 py-2.5 shadow-sm flex flex-col">
                     <div className="flex items-center justify-between mb-3">
                         <h2 className="text-sm font-bold text-slate-700">
                             Rekap Kegiatan Hari Ini
@@ -232,7 +232,7 @@ export default function DashboardView({
                                 key={item.code}
                                 type="button"
                                 onClick={() => updateFilter({ kegiatan: item.code })}
-                                className={`text-left rounded-2xl border p-3 transition hover:shadow-sm ${
+                                className={`text-left rounded-2xl border px-3 py-2 transition hover:shadow-sm ${
                                     isSelected
                                         ? "border-brand bg-violet-50/70 ring-1 ring-brand/30"
                                         : "border-slate-100 bg-slate-50/60 hover:border-violet-200"
@@ -265,7 +265,7 @@ export default function DashboardView({
             </div>
 
                 {/* Filter Bar + Grafik Mingguan */}
-                <div className="rounded-2xl border border-violet-100 bg-white p-4 shadow-sm flex flex-col">
+                <div className="rounded-2xl border border-violet-100 bg-white px-4 py-2.5 shadow-sm flex flex-col">
                     <div className="flex flex-col gap-2 mb-3">
                         <h2 className="text-sm font-bold text-slate-700">
                             Grafik {filter.kegiatanLabel} Minggu Ini
@@ -326,7 +326,7 @@ export default function DashboardView({
             </FadeUp>
 
             {/* Rekap Per Kelas Hari Ini */}
-            <FadeUp delay={0.15} className="rounded-2xl border border-violet-100 bg-white p-4 shadow-sm">
+            <FadeUp delay={0.15} className="rounded-2xl border border-violet-100 bg-white px-4 py-2.5 shadow-sm">
                 <div className="flex flex-col gap-2 mb-3">
                     <h2 className="text-sm font-bold text-slate-700">
                         Rekap Per Kelas — {filter.kegiatanLabel}
@@ -372,7 +372,7 @@ export default function DashboardView({
                                 <Link
                                     key={row.kelas}
                                     href={`/presensi-siswa?kegiatan=${filter.kegiatan}&kelas=${encodeURIComponent(row.kelas)}`}
-                                    className="rounded-2xl border border-slate-100 bg-slate-50/50 hover:bg-violet-50/50 hover:border-violet-200 px-3.5 py-2.5 transition"
+                                    className="rounded-2xl border border-slate-100 bg-slate-50/50 hover:bg-violet-50/50 hover:border-violet-200 px-3.5 py-2 transition"
                                 >
                                     <div className="flex items-center justify-between gap-2">
                                         <span className="text-xs font-bold text-slate-800">
@@ -408,7 +408,7 @@ export default function DashboardView({
             </FadeUp>
 
             {/* Aktivitas Terbaru */}
-            <FadeUp delay={0.2} className="rounded-2xl border border-violet-100 bg-white p-4 shadow-sm">
+            <FadeUp delay={0.2} className="rounded-2xl border border-violet-100 bg-white px-4 py-2.5 shadow-sm">
                 <h2 className="text-sm font-bold text-slate-700 mb-2">
                     Aktivitas Terbaru
                 </h2>
@@ -442,14 +442,14 @@ export default function DashboardView({
         <>
             <div className="space-y-4">
                 {/* Header */}
-                <div className="rounded-2xl bg-gradient-to-r from-brand to-brand-highlight p-4 text-white shadow-lg">
+                <div className="rounded-2xl bg-gradient-to-r from-brand to-brand-highlight px-4 py-3 text-white shadow-lg">
                     <h1 className="text-lg font-bold">
                         Halo, {nama}
                     </h1>
-                    <p className="text-xs text-white/70 mt-0.5">
+                    <p className="text-xs text-white/90 mt-0.5">
                         Selamat datang di SMAN 13 Semarang
                     </p>
-                    <p className="text-xs text-white/50 mt-0.5 capitalize">
+                    <p className="text-xs text-white/80 mt-0.5 capitalize">
                         {user.role}
                     </p>
                     <div className="mt-3 pt-3 border-t border-white/20 space-y-0.5">
@@ -465,7 +465,7 @@ export default function DashboardView({
                 {user.role === "siswa" && (
                     <>
                         <div className="grid grid-cols-2 gap-2">
-                            <div className="rounded-2xl border border-violet-100 bg-white p-3 shadow-sm">
+                            <div className="rounded-2xl border border-violet-100 bg-white px-3 py-2 shadow-sm">
                                 <p className="text-[11px] text-slate-400">
                                     NISN
                                 </p>
@@ -473,7 +473,7 @@ export default function DashboardView({
                                     {user.siswa?.nis}
                                 </p>
                             </div>
-                            <div className="rounded-2xl border border-violet-100 bg-white p-3 shadow-sm">
+                            <div className="rounded-2xl border border-violet-100 bg-white px-3 py-2 shadow-sm">
                                 <p className="text-[11px] text-slate-400">
                                     Status
                                 </p>
@@ -486,14 +486,14 @@ export default function DashboardView({
                             </div>
                         </div>
 
-                        <div className="rounded-2xl border border-violet-100 bg-white p-4 shadow-sm">
+                        <div className="rounded-2xl border border-violet-100 bg-white px-4 py-2.5 shadow-sm">
                             <h2 className="text-sm font-bold text-slate-700 mb-3">
                                 Presensi Bulan Ini
                             </h2>
                             <CalendarPresensi data={presensiSiswa || []} serverDate={serverDate} />
                         </div>
 
-                        <div className="rounded-2xl border border-violet-100 bg-white p-4 shadow-sm">
+                        <div className="rounded-2xl border border-violet-100 bg-white px-4 py-2.5 shadow-sm">
                             <h2 className="text-sm font-bold text-slate-700 mb-2">
                                 Presensi Minggu Ini
                             </h2>

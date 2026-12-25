@@ -380,7 +380,7 @@ export default function QrView({
                 </button>
 
                 {showActivityPicker && (
-                    <div className="rounded-2xl border border-violet-100 bg-violet-50/70 p-2.5">
+                    <div className="rounded-2xl border border-violet-100 bg-violet-50/70 px-2.5 py-2">
                         <select
                             id="pilih-kegiatan"
                             aria-label="Pilih mode kegiatan presensi"
@@ -408,7 +408,7 @@ export default function QrView({
     const renderLastResult = () =>
         lastResult && (
             <div
-                className={`mt-4 rounded-2xl px-4 py-2.5 text-xs font-medium border ${
+                className={`mt-4 rounded-2xl px-4 py-2 text-xs font-medium border ${
                     lastResult.ok
                         ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                         : "bg-red-50 text-red-600 border-red-200"
@@ -434,7 +434,7 @@ export default function QrView({
                 {/* ========== SISWA: Menampilkan QR Code Pribadi ========== */}
                 {isSiswa ? (
                     <div className="space-y-4">
-                        <div className="rounded-[30px] border border-violet-100 bg-white p-6 shadow-2xl">
+                        <div className="rounded-[30px] border border-violet-100 bg-white px-6 py-4 shadow-2xl">
                             <h2 className="text-lg font-bold text-slate-800">
                                 QR Code Saya
                             </h2>
@@ -481,7 +481,7 @@ export default function QrView({
                             )}
                         </div>
 
-                        <div className="rounded-[30px] border border-violet-100 bg-white p-6 shadow-2xl text-left">
+                        <div className="rounded-[30px] border border-violet-100 bg-white px-6 py-4 shadow-2xl text-left">
                             <h3 className="font-semibold text-sm text-slate-700 mb-3">
                                 Presensi Kegiatan Hari Ini
                             </h3>
@@ -552,7 +552,7 @@ export default function QrView({
                         </div>
 
                         {activeTab === "scan" ? (
-                            <div className="rounded-[30px] border border-violet-100 bg-white p-6 shadow-2xl">
+                            <div className="rounded-[30px] border border-violet-100 bg-white px-6 py-4 shadow-2xl">
                                 {renderActivityControl()}
 
                                 {/* Viewport Kamera ala QRIS */}
@@ -628,7 +628,7 @@ export default function QrView({
                                 {renderLastResult()}
                             </div>
                         ) : (
-                            <div className="rounded-[30px] border border-violet-100 bg-white p-6 shadow-2xl">
+                            <div className="rounded-[30px] border border-violet-100 bg-white px-6 py-4 shadow-2xl">
                                 {renderActivityControl()}
 
                                 <form onSubmit={handleManualSubmit} className="space-y-3 text-left">

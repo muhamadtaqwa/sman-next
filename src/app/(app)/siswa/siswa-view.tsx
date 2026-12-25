@@ -148,7 +148,7 @@ export default function SiswaView({ siswas, kelasList = [], filters, auth }: Stu
                 jk: next.jk ?? jkFilter,
                 status: next.status ?? statusFilter,
             },
-            { preserveState: true, replace: true },
+            { replace: true },
         );
     };
 
@@ -325,7 +325,7 @@ export default function SiswaView({ siswas, kelasList = [], filters, auth }: Stu
                     {siswas.data.map((siswa) => (
                         <div
                             key={siswa.id}
-                            className="rounded-[30px] border border-violet-100 bg-white p-4 shadow-2xl hover:shadow-xl transition-shadow"
+                            className="rounded-[30px] border border-violet-100 bg-white px-4 py-2.5 shadow-2xl hover:shadow-xl transition-shadow"
                         >
                             <div className="flex items-center justify-between mb-2">
                                 <div className="flex items-center gap-2">
@@ -459,8 +459,7 @@ export default function SiswaView({ siswas, kelasList = [], filters, auth }: Stu
                             onClick={() =>
                                 router.get(
                                     siswas.prev_page_url,
-                                    {},
-                                    { preserveState: true },
+                                    {}
                                 )
                             }
                             disabled={!siswas.prev_page_url}
@@ -476,8 +475,7 @@ export default function SiswaView({ siswas, kelasList = [], filters, auth }: Stu
                             onClick={() =>
                                 router.get(
                                     siswas.next_page_url,
-                                    {},
-                                    { preserveState: true },
+                                    {}
                                 )
                             }
                             disabled={!siswas.next_page_url}

@@ -170,7 +170,7 @@ export default function ProfilView({ auth }: AuthProps) {
             <div className="max-w-6xl mx-auto">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
                     {/* Kolom 1: Card Profil */}
-                    <div className="rounded-[30px] bg-gradient-to-br from-brand to-brand-highlight p-6 shadow-2xl text-white text-center">
+                    <div className="rounded-[30px] bg-gradient-to-br from-brand to-brand-highlight px-6 py-4 shadow-2xl text-white text-center">
                         <div className="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center text-3xl font-bold mb-3 border-2 border-white/30 mx-auto">
                             {profil?.nama_lengkap?.charAt(0) || "A"}
                         </div>
@@ -191,7 +191,7 @@ export default function ProfilView({ auth }: AuthProps) {
 
                     {/* Kolom 2: Informasi Profil / Ganti Password */}
                     {(user.role === "guru" || user.role === "siswa") && (
-                        <div className="rounded-[30px] border border-violet-100 bg-white p-5 shadow-2xl">
+                        <div className="rounded-[30px] border border-violet-100 bg-white px-5 py-3.5 shadow-2xl">
                             <div className="flex items-center justify-between mb-3">
                                 <h3 className="font-semibold text-sm text-slate-700 flex items-center gap-2">
                                     Informasi Profil
@@ -304,7 +304,7 @@ export default function ProfilView({ auth }: AuthProps) {
                     )}
 
                     {user.role === "admin" && (
-                        <div className="rounded-[30px] border border-violet-100 bg-white p-5 shadow-2xl">
+                        <div className="rounded-[30px] border border-violet-100 bg-white px-5 py-3.5 shadow-2xl">
                             <h3 className="font-semibold text-sm text-slate-700 mb-3">
                                 Ganti Password User
                             </h3>

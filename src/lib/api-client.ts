@@ -10,7 +10,6 @@ type Payload = Record<string, unknown>;
 export type RequestOptions = {
   replace?: boolean;
   preserveScroll?: boolean;
-  preserveState?: boolean;
   refresh?: boolean;
   onSuccess?: (message?: string) => void;
   onError?: (errors: FieldErrors) => void;

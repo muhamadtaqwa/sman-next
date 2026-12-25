@@ -37,7 +37,7 @@ export default function RekapSppView({ rekap, totalSemua, totalLunas, totalBelum
                 </h2>
 
                 <div className="space-y-2 mb-4">
-                    <div className="rounded-2xl bg-white p-4 shadow-sm flex justify-between items-center">
+                    <div className="rounded-2xl bg-white px-4 py-2.5 shadow-sm flex justify-between items-center">
                         <span className="text-sm text-slate-500">
                             Total Semua
                         </span>
@@ -45,13 +45,13 @@ export default function RekapSppView({ rekap, totalSemua, totalLunas, totalBelum
                             Rp {totalSemua.toLocaleString("id-ID")}
                         </span>
                     </div>
-                    <div className="rounded-2xl bg-white p-4 shadow-sm flex justify-between items-center">
+                    <div className="rounded-2xl bg-white px-4 py-2.5 shadow-sm flex justify-between items-center">
                         <span className="text-sm text-slate-500">Lunas</span>
                         <span className="text-base font-extrabold text-emerald-600 font-mono tracking-tight">
                             Rp {totalLunas.toLocaleString("id-ID")}
                         </span>
                     </div>
-                    <div className="rounded-2xl bg-white p-4 shadow-sm flex justify-between items-center">
+                    <div className="rounded-2xl bg-white px-4 py-2.5 shadow-sm flex justify-between items-center">
                         <span className="text-sm text-slate-500">
                             Belum Lunas
                         </span>
@@ -69,7 +69,7 @@ export default function RekapSppView({ rekap, totalSemua, totalLunas, totalBelum
                         <Link
                             key={m.path}
                             href={m.path}
-                            className={`${m.bg} rounded-2xl p-3 text-center active:scale-[0.98] transition-all hover:shadow-md`}
+                            className={`${m.bg} rounded-2xl px-3 py-2 text-center active:scale-[0.98] transition-all hover:shadow-md`}
                         >
                             <span
                                 className={`font-semibold text-[11px] ${m.text}`}
@@ -90,7 +90,7 @@ export default function RekapSppView({ rekap, totalSemua, totalLunas, totalBelum
                     {sorted.map((s) => (
                         <div
                             key={s.nis}
-                            className="rounded-[30px] border border-violet-100 bg-white p-4 shadow-sm hover:shadow-md transition-all"
+                            className="rounded-[30px] border border-violet-100 bg-white px-4 py-2.5 shadow-sm hover:shadow-md transition-all"
                         >
                             {/* Header card - perbaikan nama panjang */}
                             <div className="flex items-start justify-between mb-3 gap-2">

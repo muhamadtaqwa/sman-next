@@ -145,7 +145,7 @@ export default function RppView({
                     {filteredRpps.map((rpp) => (
                         <div
                             key={rpp.id}
-                            className="rounded-[30px] border border-violet-100 bg-white p-4 shadow-2xl"
+                            className="rounded-[30px] border border-violet-100 bg-white px-4 py-2.5 shadow-2xl"
                         >
                             <div className="flex items-center justify-between mb-2">
                                 <span className="text-xs bg-brand/10 text-brand px-2.5 py-1 rounded-full font-medium">

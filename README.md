@@ -16,7 +16,7 @@ npm.cmd run db:generate
 npm.cmd run dev
 ```
 
-Buka [http://localhost:3000](http://localhost:3000). Akun pada salinan database memakai username dan password Laravel yang sama. Di Windows, gunakan `npm.cmd run build` dan `npm.cmd start` untuk menjalankan hasil build produksi.
+Buka [http://localhost:3000](http://localhost:3000). Di Windows, gunakan `npm.cmd run build` dan `npm.cmd start` untuk menjalankan hasil build produksi.
 
 ## Menyiapkan database di komputer lain
 

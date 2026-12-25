@@ -49,7 +49,7 @@ export default function RekapSiswaView({ siswas, filters }: StudentListProps) {
             router.get(
                 "/rekap/siswa",
                 { search: value },
-                { preserveState: true, replace: true },
+                { replace: true },
             );
         }, 300);
     };
@@ -92,7 +92,7 @@ export default function RekapSiswaView({ siswas, filters }: StudentListProps) {
                         <Link
                             key={m.path}
                             href={m.path}
-                            className={`${m.bg} rounded-2xl p-3 text-center active:scale-[0.98] transition-all hover:shadow-md`}
+                            className={`${m.bg} rounded-2xl px-3 py-2 text-center active:scale-[0.98] transition-all hover:shadow-md`}
                         >
                             <span
                                 className={`font-semibold text-[11px] ${m.text}`}
@@ -121,7 +121,7 @@ export default function RekapSiswaView({ siswas, filters }: StudentListProps) {
                     {dataSiswa.data.map((s) => (
                         <div
                             key={s.nis}
-                            className="rounded-2xl p-4 flex items-center gap-3 bg-white border border-slate-100 shadow-sm hover:shadow-md transition-all"
+                            className="rounded-2xl px-4 py-2.5 flex items-center gap-3 bg-white border border-slate-100 shadow-sm hover:shadow-md transition-all"
                         >
                             <div className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-sm font-bold text-slate-500 shrink-0">
                                 {s.nama_lengkap?.charAt(0)}
@@ -151,8 +151,7 @@ export default function RekapSiswaView({ siswas, filters }: StudentListProps) {
                             onClick={() =>
                                 router.get(
                                     dataSiswa.prev_page_url,
-                                    {},
-                                    { preserveState: true },
+                                    {}
                                 )
                             }
                             disabled={!dataSiswa.prev_page_url}
@@ -168,8 +167,7 @@ export default function RekapSiswaView({ siswas, filters }: StudentListProps) {
                             onClick={() =>
                                 router.get(
                                     dataSiswa.next_page_url,
-                                    {},
-                                    { preserveState: true },
+                                    {}
                                 )
                             }
                             disabled={!dataSiswa.next_page_url}
