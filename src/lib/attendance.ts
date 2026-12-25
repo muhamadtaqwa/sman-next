@@ -1,3 +1,4 @@
+import { Prisma } from "@/generated/prisma/client";
 import { getDb } from "./db";
 import { isActivityCode } from "./attendance-activities";
 import type { Actor } from "./auth";
@@ -16,6 +17,14 @@ function sortClasses(a: string, b: string) {
   return a.localeCompare(b, "id", { numeric: true });
 }
 
+function classSqlCondition(kelas: string) {
+  if (!kelas) return Prisma.empty;
+  if (kelas === "X" || kelas === "XI" || kelas === "XII") {
+    return Prisma.sql`AND s.kelas LIKE ${kelas + " %"}`;
+  }
+  return Prisma.sql`AND s.kelas = ${kelas}`;
+}
+
 export async function studentAttendance(actor: Actor, query: Record<string, string>) {
   const db = getDb();
   const today = sqlDate(jakarta().date);
@@ -31,6 +40,8 @@ export async function studentAttendance(actor: Actor, query: Record<string, stri
     : mode === "bulanan" ? new Date(Date.UTC(tahun, bulan - 1, 1)) : selected;
   const until = mode === "bulanan" ? new Date(Date.UTC(tahun, bulan, 1))
     : shiftDate(from, mode === "mingguan" ? 7 : 1);
+  const fromStr = dateString(from);
+  const untilStr = dateString(until);
   const dates = { gte: from, lt: until };
   const kegiatan = isActivityCode(query.kegiatan) ? query.kegiatan : "kehadiran";
   const kelas = actor.role === "siswa" ? "" : (query.kelas ?? "").trim().slice(0, 32);
@@ -70,7 +81,75 @@ export async function studentAttendance(actor: Actor, query: Record<string, stri
     .filter(Boolean)
     .sort(sortClasses);
 
-  // Bila filter kelas aktif, batasi presensi ke NIS siswa di kelas tersebut
+  const hari = (until.getTime() - from.getTime()) / 86_400_000;
+
+  // Mode Mingguan & Bulanan: agregasi langsung di SQL GROUP BY (hemat RAM & CPU)
+  if (mode !== "harian") {
+    const scopeSql = actor.role === "siswa"
+      ? Prisma.sql`AND p.nis = ${actor.siswa?.nis ?? ""}`
+      : Prisma.empty;
+    const genderSql = actor.role !== "siswa" && kegiatan === "keputrian"
+      ? Prisma.sql`AND s.jenis_kelamin = 'perempuan'`
+      : Prisma.empty;
+    const activeSql = actor.role !== "siswa"
+      ? Prisma.sql`AND s.status = 'aktif'`
+      : Prisma.empty;
+
+    const aggregated = await db.$queryRaw<Array<{
+      nis: string;
+      total_hadir: bigint | number | string;
+      total_terlambat: bigint | number | string;
+      terakhir_hadir: Date | string | null;
+    }>>`
+      SELECT
+        p.nis AS nis,
+        COUNT(DISTINCT p.tanggal) AS total_hadir,
+        COALESCE(SUM(CASE WHEN p.status = 'terlambat' THEN 1 ELSE 0 END), 0) AS total_terlambat,
+        MAX(p.tanggal) AS terakhir_hadir
+      FROM presensi_siswa p
+      INNER JOIN siswas s ON s.nis = p.nis
+      WHERE p.tanggal >= ${fromStr}
+        AND p.tanggal < ${untilStr}
+        AND p.kegiatan = ${kegiatan}
+        ${activeSql}
+        ${genderSql}
+        ${scopeSql}
+        ${actor.role !== "siswa" ? classSqlCondition(kelas) : Prisma.empty}
+      GROUP BY p.nis
+    `;
+
+    const summaryByNis = new Map(
+      aggregated.map((row) => [
+        row.nis,
+        {
+          total_hadir: Number(row.total_hadir),
+          total_terlambat: Number(row.total_terlambat),
+          terakhir_hadir: row.terakhir_hadir
+            ? (row.terakhir_hadir instanceof Date ? dateString(row.terakhir_hadir) : String(row.terakhir_hadir).slice(0, 10))
+            : null,
+        },
+      ]),
+    );
+
+    return {
+      tanggal, mode, bulan, tahun, kegiatan, kelas, kelasList,
+      hadir: [],
+      tidakHadir: [],
+      rekap: people.map(({ key: _key, ...person }) => {
+        const s = summaryByNis.get(person.nis);
+        const hadir = s?.total_hadir ?? 0;
+        return {
+          ...person,
+          total_hadir: hadir,
+          total_tidak: Math.max(0, hari - hadir),
+          total_terlambat: s?.total_terlambat ?? 0,
+          terakhir_hadir: s?.terakhir_hadir ?? null,
+        };
+      }),
+    };
+  }
+
+  // Mode Harian
   const nisInPeople = actor.role !== "siswa" && kelas
     ? people.map((p) => p.nis)
     : null;
@@ -98,27 +177,13 @@ export async function studentAttendance(actor: Actor, query: Record<string, stri
         });
       });
 
-  const byPerson = new Map<string, typeof records[number][]>();
-  for (const row of records) {
-    const items = byPerson.get(row.key) ?? [];
-    items.push(row);
-    byPerson.set(row.key, items);
-  }
-  const hari = (until.getTime() - from.getTime()) / 86_400_000;
-  const absent = people.filter(({ key }) => !byPerson.has(key)).map(({ key, ...row }) => row);
+  const presentKeys = new Set(records.map((row) => row.key));
+  const absent = people.filter(({ key }) => !presentKeys.has(key)).map(({ key: _key, ...row }) => row);
   return {
     tanggal, mode, bulan, tahun, kegiatan, kelas, kelasList,
-    hadir: mode === "harian" ? records.map(({ key, ...row }) => row) : [],
-    tidakHadir: mode === "harian" ? absent : [],
-    rekap: mode === "harian" ? [] : people.map(({ key, ...person }) => {
-      const items = byPerson.get(key) ?? [];
-      const hadir = new Set(items.map((row) => dateString(row.tanggal))).size;
-      return {
-        ...person, total_hadir: hadir, total_tidak: Math.max(0, hari - hadir),
-        total_terlambat: items.filter((row) => row.status === "terlambat").length,
-        terakhir_hadir: items.at(-1)?.tanggal ?? null,
-      };
-    }),
+    hadir: records.map(({ key: _key, ...row }) => row),
+    tidakHadir: absent,
+    rekap: [],
   };
 }
 

@@ -11,6 +11,7 @@ type Options = {
   replace?: boolean;
   preserveScroll?: boolean;
   preserveState?: boolean;
+  refresh?: boolean;
   onSuccess?: (message?: string) => void;
   onError?: (errors: Errors) => void;
   onFinish?: () => void;
@@ -66,7 +67,7 @@ async function mutate(method: string, path: string, data: Payload, options: Opti
     if (result.redirect) location.assign(result.redirect);
     else {
       if (!options.onSuccess && result.message) toast.success(result.message);
-      window.dispatchEvent(new Event("sman13:refresh"));
+      if (options.refresh !== false) window.dispatchEvent(new Event("sman13:refresh"));
     }
   } catch {
     const errors = { form: "Gagal menghubungi server." };

@@ -184,6 +184,7 @@ export default function Index() {
             "/presensi-siswa",
             { qr_code: trimmed, kegiatan },
             {
+                refresh: false,
                 onSuccess: (message) => {
                     playBeep();
                     triggerFlash(true);

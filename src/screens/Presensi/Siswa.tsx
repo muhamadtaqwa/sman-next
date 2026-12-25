@@ -68,6 +68,7 @@ export default function Siswa() {
     const handleKegiatanChange = (e: ChangeEvent<HTMLSelectElement>) => {
         const nextKegiatan = e.target.value;
         setSelectedKegiatan(nextKegiatan);
+        if (nextKegiatan !== "kehadiran") setStatusFilter("");
         router.get(
             "/presensi-siswa",
             { tanggal: selectedDate, mode: activeMode, bulan, tahun, kegiatan: nextKegiatan, kelas: selectedKelas },
