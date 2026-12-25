@@ -13,8 +13,26 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.APP_ORIGIN || "https://sman.sms.web.id"),
   title: "SMAN 13 Semarang",
+  description: "Sistem informasi dan presensi sekolah SMAN 13 Semarang.",
   manifest: "/manifest.json",
+  robots: { index: false, follow: false },
+  openGraph: {
+    title: "SMAN 13 Semarang",
+    description: "Sistem informasi dan presensi sekolah SMAN 13 Semarang.",
+    siteName: "SMAN 13 Semarang",
+    locale: "id_ID",
+    type: "website",
+    images: [
+      {
+        url: "/images/icon-512.png",
+        width: 512,
+        height: 512,
+        alt: "Logo SMAN 13 Semarang",
+      },
+    ],
+  },
   icons: {
     icon: [
       { url: "/images/icon.webp", type: "image/webp" },
