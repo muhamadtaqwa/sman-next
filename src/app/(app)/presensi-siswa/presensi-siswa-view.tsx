@@ -455,7 +455,7 @@ export default function PresensiSiswaView({
                             >
                                 {Array.from(
                                     { length: 5 },
-                                    (_, i) => new Date().getFullYear() - i,
+                                    (_, i) => Number(tanggal.slice(0, 4)) - i,
                                 ).map((t) => (
                                     <option key={t} value={t}>
                                         {t}

@@ -11,6 +11,10 @@ import { Eye, EyeOff } from "lucide-react";
 import { smoothEase } from "@/components/motion";
 
 export default function Login() {
+    const currentYear = new Date().toLocaleDateString("en-CA", {
+        year: "numeric",
+        timeZone: "Asia/Jakarta",
+    });
     const [showPassword, setShowPassword] = useState(false);
     const [showLupa, setShowLupa] = useState(false);
 
@@ -57,7 +61,7 @@ export default function Login() {
                             Sistem Informasi Sekolah
                         </p>
                         <p className="mt-6 text-xs text-slate-400">
-                            © {new Date().getFullYear()} SMAN 13 Semarang
+                            © {currentYear} SMAN 13 Semarang
                         </p>
                     </m.div>
 
@@ -204,7 +208,7 @@ export default function Login() {
                         </div>
 
                         <p className="mt-6 text-center text-sm text-slate-500 md:hidden">
-                            © {new Date().getFullYear()} SMAN 13 Semarang
+                            © {currentYear} SMAN 13 Semarang
                         </p>
                     </m.div>
                 </div>

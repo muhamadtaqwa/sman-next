@@ -6,6 +6,12 @@ import { useState, useEffect, useRef } from "react";
 import { useActionForm, useAppRouter } from "@/lib/api-client";
 import toast from "react-hot-toast";
 
+const jakartaYear = () =>
+    new Date().toLocaleDateString("en-CA", {
+        year: "numeric",
+        timeZone: "Asia/Jakarta",
+    });
+
 export default function PembayaranView({ pembayaran, siswas, jenisPembayaran, filters, auth }: BillingProps & AuthProps) {
     const router = useAppRouter();
     const isAdmin = auth.user.role === "admin";
@@ -34,7 +40,7 @@ export default function PembayaranView({ pembayaran, siswas, jenisPembayaran, fi
         nominal: "" as string | number,
         tgl_jatuh_tempo: "",
         semester: "Semester Gasal",
-        tahun: String(new Date().getFullYear()),
+        tahun: String(jakartaYear()),
     });
 
     const generateForm = useActionForm({
@@ -42,7 +48,7 @@ export default function PembayaranView({ pembayaran, siswas, jenisPembayaran, fi
         nama_pembayaran: "",
         nominal: "",
         semester: "Semester Gasal",
-        tahun: String(new Date().getFullYear()),
+        tahun: String(jakartaYear()),
         kecualikan: "",
     });
 
@@ -74,7 +80,7 @@ export default function PembayaranView({ pembayaran, siswas, jenisPembayaran, fi
             nominal: p.nominal,
             tgl_jatuh_tempo: p.tgl_jatuh_tempo || "",
             semester: "Semester Gasal",
-            tahun: String(new Date().getFullYear()),
+            tahun: String(jakartaYear()),
         });
         setShowModal(true);
     };

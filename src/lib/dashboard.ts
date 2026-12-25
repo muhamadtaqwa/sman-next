@@ -244,6 +244,7 @@ export async function dashboard(actor: Actor, query: Record<string, string> = {}
   });
 
   return {
+    serverDate: todayStr,
     stats: {
       totalSiswa,
       siswaPutra,

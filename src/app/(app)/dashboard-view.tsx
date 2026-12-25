@@ -95,6 +95,7 @@ function LiveClock() {
 
 export default function DashboardView({
     auth,
+    serverDate,
     stats,
     filter,
     daftarKelas = [],
@@ -487,7 +488,7 @@ export default function DashboardView({
                             <h2 className="text-sm font-bold text-slate-700 mb-3">
                                 Presensi Bulan Ini
                             </h2>
-                            <CalendarPresensi data={presensiSiswa || []} />
+                            <CalendarPresensi data={presensiSiswa || []} serverDate={serverDate} />
                         </div>
 
                         <div className="rounded-2xl border border-violet-100 bg-white p-4 shadow-sm">
@@ -534,15 +535,16 @@ export default function DashboardView({
     );
 }
 
-function CalendarPresensi({ data }: { data: string[] }) {
-    const today = new Date();
-    const tahun = today.getFullYear();
-    const bulan = today.getMonth();
+function CalendarPresensi({ data, serverDate }: { data: string[]; serverDate: string }) {
+    const [yearStr, monthStr, dayStr] = serverDate.split("-");
+    const tahun = Number(yearStr);
+    const bulan = Number(monthStr) - 1;
+    const todayDate = Number(dayStr);
 
-    const firstDay = new Date(tahun, bulan, 1);
-    const lastDay = new Date(tahun, bulan + 1, 0);
-    const totalDays = lastDay.getDate();
-    const startOffset = firstDay.getDay();
+    const firstDay = new Date(Date.UTC(tahun, bulan, 1));
+    const lastDay = new Date(Date.UTC(tahun, bulan + 1, 0));
+    const totalDays = lastDay.getUTCDate();
+    const startOffset = firstDay.getUTCDay();
 
     const days = [];
     for (let i = 0; i < startOffset; i++) {
@@ -552,9 +554,10 @@ function CalendarPresensi({ data }: { data: string[] }) {
         days.push(d);
     }
 
-    const namaBulan = new Date(tahun, bulan).toLocaleDateString("id-ID", {
+    const namaBulan = firstDay.toLocaleDateString("id-ID", {
         month: "long",
         year: "numeric",
+        timeZone: "UTC",
     });
     const namaHari = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 
@@ -578,7 +581,7 @@ function CalendarPresensi({ data }: { data: string[] }) {
                     if (!day) return <div key={i}></div>;
                     const tglStr = `${tahun}-${String(bulan + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
                     const hadir = data.includes(tglStr);
-                    const isFuture = day > today.getDate();
+                    const isFuture = day > todayDate;
                     return (
                         <div
                             key={i}
