@@ -13,6 +13,20 @@ import {
     ResponsiveContainer,
 } from "recharts";
 
+function formatHijri(date: Date) {
+    try {
+        const formatted = new Intl.DateTimeFormat("id-ID-u-ca-islamic-umalqura", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+            timeZone: "Asia/Jakarta",
+        }).format(date);
+        return /\bH$/i.test(formatted) ? formatted : `${formatted} H`;
+    } catch {
+        return "";
+    }
+}
+
 function LiveClock() {
     const [time, setTime] = useState<Date | null>(null);
     useEffect(() => {
@@ -25,9 +39,11 @@ function LiveClock() {
             <>
                 <p className="text-xs text-white/80">--:--:-- WIB</p>
                 <p className="text-xs text-white/80">&nbsp;</p>
+                <p className="text-xs text-white/80">&nbsp;</p>
             </>
         );
     }
+    const hijri = formatHijri(time);
     return (
         <>
             <p className="text-xs text-white/80">
@@ -48,6 +64,7 @@ function LiveClock() {
                     timeZone: "Asia/Jakarta",
                 })}
             </p>
+            {hijri && <p className="text-xs text-white/80">{hijri}</p>}
         </>
     );
 }
@@ -67,7 +84,6 @@ export default function Dashboard() {
         grafikSiswaAdmin,
     } = usePage<DashboardProps & AuthProps>().props;
     const user = auth.user;
-    const [hijri, setHijri] = useState("");
     const [tingkatTab, setTingkatTab] = useState<"Semua" | "X" | "XI" | "XII">("Semua");
     const [sortLowest, setSortLowest] = useState(true);
 
@@ -395,18 +411,6 @@ export default function Dashboard() {
         </>
     );
 
-    useEffect(() => {
-        const now = new Date();
-        const today = `${String(now.getDate()).padStart(2, "0")}-${String(now.getMonth() + 1).padStart(2, "0")}-${now.getFullYear()}`;
-        fetch(`https://api.aladhan.com/v1/gToH?date=${today}`)
-            .then((res) => (res.ok ? res.json() : null))
-            .then((data) => {
-                const h = data?.data?.hijri;
-                if (h) setHijri(`${h.day} ${h.month.en} ${h.year}`);
-            })
-            .catch(() => setHijri(""));
-    }, []);
-
     return (
         <AppLayout>
             <div className="space-y-4">
@@ -423,9 +427,6 @@ export default function Dashboard() {
                     </p>
                     <div className="mt-3 pt-3 border-t border-white/20 space-y-0.5">
                         <LiveClock />
-                        {hijri && (
-                            <p className="text-xs text-white/80">{hijri} H</p>
-                        )}
                     </div>
                 </div>
 
