@@ -12,6 +12,7 @@ export type RequestOptions = {
   preserveScroll?: boolean;
   refresh?: boolean;
   onSuccess?: (message?: string) => void;
+  onRedirect?: (url: string) => void;
   onError?: (errors: FieldErrors) => void;
   onFinish?: () => void;
 };
@@ -73,7 +74,8 @@ async function sendAction(
     }
     options.onSuccess?.(result.message);
     if (result.redirect) {
-      location.assign(result.redirect);
+      if (options.onRedirect) options.onRedirect(result.redirect);
+      else location.assign(result.redirect);
     } else {
       if (!options.onSuccess && result.message) toast.success(result.message);
       if (options.refresh !== false) {

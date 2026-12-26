@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
 import { useState } from "react";
 import { Toaster } from "react-hot-toast";
@@ -16,8 +17,10 @@ export default function Login() {
         year: "numeric",
         timeZone: "Asia/Jakarta",
     });
+    const router = useRouter();
     const [showPassword, setShowPassword] = useState(false);
     const [showLupa, setShowLupa] = useState(false);
+    const [redirecting, setRedirecting] = useState(false);
 
     const { data, setData, post, errors, processing } = useActionForm({
         username: "",
@@ -26,7 +29,12 @@ export default function Login() {
 
     const submit = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        post("/login");
+        post("/login", {
+            onRedirect: (url) => {
+                setRedirecting(true);
+                router.replace(url);
+            },
+        });
     };
 
     return (
@@ -206,10 +214,10 @@ export default function Login() {
 
                                 <Button
                                     type="submit"
-                                    disabled={processing}
+                                    disabled={processing || redirecting}
                                     className="w-full rounded-2xl bg-gradient-to-r from-brand to-brand-highlight py-3 font-semibold text-white shadow-lg transition duration-300 hover:scale-[1.02] hover:shadow-xl disabled:pointer-events-none disabled:opacity-50"
                                 >
-                                    {processing ? "Sedang Login..." : "Login"}
+                                    {redirecting ? "Membuka..." : processing ? "Sedang Login..." : "Login"}
                                 </Button>
                             </form>
                         </div>
