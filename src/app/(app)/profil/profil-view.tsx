@@ -1,11 +1,22 @@
 "use client";
 
-import type { FormEvent, ReactNode } from "react";
+import type { FormEvent } from "react";
 import type { AuthProps } from "@/lib/screen-data";
 import type { Wilayah } from "@/lib/wilayah";
 import { useState, useEffect } from "react";
 import { useActionForm, useAppRouter } from "@/lib/api-client";
 import toast from "react-hot-toast";
+import { FadeUp } from "@/components/motion";
+import {
+    Eye,
+    EyeOff,
+    KeyRound,
+    LogOut,
+    Pencil,
+    ShieldCheck,
+    User,
+    Users,
+} from "lucide-react";
 import {
     getProvinsi,
     getKabupaten,
@@ -18,16 +29,15 @@ export default function ProfilView({ auth }: AuthProps) {
     const user = auth.user;
     const profil = user.guru || user.siswa;
     const [showModal, setShowModal] = useState(false);
+    const [showAdminPassword, setShowAdminPassword] = useState(false);
+    const [selfPassword, setSelfPassword] = useState("");
+    const [showSelfPassword, setShowSelfPassword] = useState(false);
+    const [selfPasswordSaving, setSelfPasswordSaving] = useState(false);
 
     const [provinsiList, setProvinsiList] = useState<Wilayah[]>([]);
     const [kabupatenList, setKabupatenList] = useState<Wilayah[]>([]);
     const [kecamatanList, setKecamatanList] = useState<Wilayah[]>([]);
     const [desaList, setDesaList] = useState<Wilayah[]>([]);
-
-    const prodiList = [
-        "Rekayasa Perangkat Lunak",
-        "Teknik Komputer dan Jaringan",
-    ];
 
     const initialData = () => {
         if (user.role === "guru") {
@@ -55,7 +65,6 @@ export default function ProfilView({ auth }: AuthProps) {
                 kecamatan: user.siswa?.kecamatan || "",
                 kabupaten: user.siswa?.kabupaten || "",
                 provinsi: user.siswa?.provinsi || "",
-                program_studi: user.siswa?.program_studi || "",
                 kelas: user.siswa?.kelas || "",
                 angkatan: user.siswa?.angkatan || "",
                 nomor_hp: profil?.nomor_hp || "",
@@ -154,209 +163,372 @@ export default function ProfilView({ auth }: AuthProps) {
         });
     };
 
+    const formatError = (errs: Record<string, string>, fallback: string) =>
+        Object.values(errs ?? {}).filter(Boolean).join(" ") || fallback;
+
     const handleGantiPassword = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         passwordForm.post("/profil/ganti-password", {
             onSuccess: () => {
                 passwordForm.reset();
+                setShowAdminPassword(false);
                 toast.success("Password berhasil diubah!");
             },
-            onError: () => toast.error("Gagal mengubah password."),
+            onError: (errs) => toast.error(formatError(errs, "Gagal mengubah password.")),
         });
     };
 
+    const handleSelfPassword = (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        if (!selfPassword.trim()) {
+            toast.error("Masukkan password baru.");
+            return;
+        }
+        setSelfPasswordSaving(true);
+        router.put(
+            "/profil",
+            { ...data, password: selfPassword },
+            {
+                onSuccess: () => {
+                    setSelfPassword("");
+                    setShowSelfPassword(false);
+                    toast.success("Password berhasil diubah!");
+                },
+                onError: (errs) => toast.error(formatError(errs, "Gagal mengubah password.")),
+                onFinish: () => setSelfPasswordSaving(false),
+            },
+        );
+    };
+
+    const roleLabel =
+        user.role === "guru" ? "Guru" : user.role === "siswa" ? "Siswa" : "Admin";
+    const jkLabel =
+        profil?.jenis_kelamin === "laki-laki"
+            ? "Laki-laki"
+            : profil?.jenis_kelamin === "perempuan"
+              ? "Perempuan"
+              : "-";
+    const alamatLengkap = [
+        profil?.alamat,
+        user.siswa?.desa,
+        user.siswa?.kecamatan,
+        user.siswa?.kabupaten,
+        user.siswa?.provinsi,
+    ]
+        .filter(Boolean)
+        .join(", ");
+
     return (
         <>
-            <div className="max-w-6xl mx-auto">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
-                    {/* Kolom 1: Card Profil */}
-                    <div className="rounded-[30px] bg-gradient-to-br from-brand to-brand-highlight px-6 py-4 shadow-2xl text-white text-center">
-                        <div className="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center text-3xl font-bold mb-3 border-2 border-white/30 mx-auto">
-                            {profil?.nama_lengkap?.charAt(0) || "A"}
-                        </div>
-                        <h3 className="font-bold text-lg">
-                            {profil?.nama_lengkap || "Admin Sekolah"}
-                        </h3>
-                        <p className="text-white/80 text-sm capitalize mt-1">
-                            {user.role === "guru"
-                                ? "Guru"
-                                : user.role === "siswa"
-                                  ? "Siswa"
-                                  : user.role}
-                        </p>
-                        <p className="text-xs text-white/60 mt-1">
-                            {user.username}
-                        </p>
-                    </div>
-
-                    {/* Kolom 2: Informasi Profil / Ganti Password */}
-                    {(user.role === "guru" || user.role === "siswa") && (
-                        <div className="rounded-[30px] border border-violet-100 bg-white px-5 py-3.5 shadow-2xl">
-                            <div className="flex items-center justify-between mb-3">
-                                <h3 className="font-semibold text-sm text-slate-700 flex items-center gap-2">
-                                    Informasi Profil
-                                </h3>
-                                <button
-                                    onClick={() => setShowModal(true)}
-                                    className="bg-gradient-to-r from-brand to-brand-highlight text-white px-3 py-1.5 rounded-xl text-xs font-semibold shadow-lg"
-                                >
-                                    Edit
-                                </button>
+            <div className="max-w-5xl mx-auto">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                    {/* Kolom Kiri: Kartu Identitas */}
+                    <FadeUp className="lg:col-span-4 lg:sticky lg:top-6 rounded-2xl overflow-hidden border border-violet-100 bg-white shadow-sm">
+                        <div className="h-20 bg-gradient-to-r from-brand to-brand-highlight" />
+                        <div className="px-5 pb-4 text-center">
+                            <div className="-mt-10 mx-auto h-20 w-20 rounded-full bg-white p-1 shadow-md">
+                                <div className="h-full w-full rounded-full bg-gradient-to-br from-brand to-brand-highlight flex items-center justify-center text-3xl font-bold text-white">
+                                    {profil?.nama_lengkap?.charAt(0)?.toUpperCase() || "A"}
+                                </div>
                             </div>
-                            <div className="text-xs text-slate-500 space-y-1.5 max-h-[400px] overflow-y-auto pr-1">
-                                {user.role === "guru" && (
-                                    <>
-                                        <Row label="NIK" value={profil?.nik} />
-                                        <Row
-                                            label="Nama"
-                                            value={profil?.nama_lengkap}
-                                        />
-                                        <Row
-                                            label="Tempat, Tgl Lahir"
-                                            value={`${profil?.tempat_lahir || "-"}, ${formatTgl(profil?.tanggal_lahir)}`}
-                                        />
-                                        <Row
-                                            label="Jenis Kelamin"
-                                            value={
-                                                profil?.jenis_kelamin ===
-                                                "laki-laki"
-                                                    ? "Laki-laki"
-                                                    : profil?.jenis_kelamin ===
-                                                        "perempuan"
-                                                      ? "Perempuan"
-                                                      : "-"
-                                            }
-                                        />
-                                        <Row
-                                            label="Pendidikan"
-                                            value={profil?.pendidikan_terakhir}
-                                        />
-                                        <Row
-                                            label="Alamat"
-                                            value={profil?.alamat}
-                                        />
-                                        <Row
-                                            label="Nomor HP"
-                                            value={profil?.nomor_hp}
-                                        />
-                                    </>
-                                )}
+                            <h1 className="mt-3 font-bold text-base text-slate-800 leading-snug">
+                                {profil?.nama_lengkap || "Admin Sekolah"}
+                            </h1>
+                            <div className="mt-1.5 flex items-center justify-center gap-1.5 flex-wrap">
+                                <span className="inline-flex items-center rounded-full bg-brand/10 px-2.5 py-0.5 text-[11px] font-semibold text-brand">
+                                    {roleLabel}
+                                </span>
+                                <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-mono text-slate-600">
+                                    {user.username}
+                                </span>
+                            </div>
+
+                            <div className="mt-4 grid grid-cols-2 gap-2 text-left">
                                 {user.role === "siswa" && (
                                     <>
-                                        <Row label="NISN" value={user.siswa?.nis} />
-                                        <Row
-                                            label="Kelas"
-                                            value={user.siswa?.kelas}
-                                        />
-                                        <Row label="NIK" value={profil?.nik} />
-                                        <Row
-                                            label="Nama"
-                                            value={profil?.nama_lengkap}
-                                        />
-                                        <Row
-                                            label="Tempat, Tgl Lahir"
-                                            value={`${profil?.tempat_lahir || "-"}, ${formatTgl(profil?.tanggal_lahir)}`}
-                                        />
-                                        <Row
-                                            label="Jenis Kelamin"
-                                            value={
-                                                profil?.jenis_kelamin ===
-                                                "laki-laki"
-                                                    ? "Laki-laki"
-                                                    : profil?.jenis_kelamin ===
-                                                        "perempuan"
-                                                      ? "Perempuan"
-                                                      : "-"
-                                            }
-                                        />
-                                        <Row
-                                            label="Jurusan"
-                                            value={user.siswa?.program_studi}
-                                        />
-                                        <Row
-                                            label="Angkatan"
-                                            value={user.siswa?.angkatan}
-                                        />
-                                        <Row
-                                            label="Nomor HP"
-                                            value={profil?.nomor_hp}
-                                        />
-                                        <hr className="border-slate-100 my-2" />
-                                        <p className="font-semibold text-slate-600">
-                                            Orang Tua
-                                        </p>
-                                        <Row
-                                            label="Nama Ayah"
-                                            value={user.siswa?.nama_ayah}
-                                        />
-                                        <Row
-                                            label="Nama Ibu"
-                                            value={user.siswa?.nama_ibu}
-                                        />
-                                        <Row
-                                            label="No HP Ortu"
-                                            value={user.siswa?.no_hp_orang_tua}
-                                        />
+                                        <div className="rounded-xl bg-slate-50 border border-slate-100 px-3 py-2">
+                                            <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400">
+                                                NIS
+                                            </p>
+                                            <p className="mt-0.5 text-xs font-bold text-brand truncate">
+                                                {user.siswa?.nis || "-"}
+                                            </p>
+                                        </div>
+                                        <div className="rounded-xl bg-slate-50 border border-slate-100 px-3 py-2">
+                                            <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400">
+                                                Kelas
+                                            </p>
+                                            <p className="mt-0.5 text-xs font-bold text-slate-700 truncate">
+                                                {user.siswa?.kelas || "-"}
+                                            </p>
+                                        </div>
                                     </>
                                 )}
+                                {user.role === "guru" && (
+                                    <>
+                                        <div className="rounded-xl bg-slate-50 border border-slate-100 px-3 py-2">
+                                            <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400">
+                                                NIK
+                                            </p>
+                                            <p className="mt-0.5 text-xs font-bold text-slate-700 truncate">
+                                                {profil?.nik || "-"}
+                                            </p>
+                                        </div>
+                                        <div className="rounded-xl bg-slate-50 border border-slate-100 px-3 py-2">
+                                            <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400">
+                                                Status
+                                            </p>
+                                            <p className="mt-0.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 capitalize truncate">
+                                                {profil?.status || "Aktif"}
+                                            </p>
+                                        </div>
+                                    </>
+                                )}
+                                {user.role === "admin" && (
+                                    <div className="col-span-2 rounded-xl bg-slate-50 border border-slate-100 px-3 py-2 text-center">
+                                        <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400">
+                                            Akses
+                                        </p>
+                                        <p className="mt-0.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 inline-flex items-center justify-center gap-1">
+                                            <ShieldCheck className="w-3.5 h-3.5" />
+                                            Penuh
+                                        </p>
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="mt-4 pt-3 border-t border-slate-100">
+                                <button
+                                    type="button"
+                                    onClick={handleLogout}
+                                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm font-semibold text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 transition"
+                                >
+                                    <LogOut className="w-4 h-4" />
+                                    Logout
+                                </button>
                             </div>
                         </div>
-                    )}
+                    </FadeUp>
 
-                    {user.role === "admin" && (
-                        <div className="rounded-[30px] border border-violet-100 bg-white px-5 py-3.5 shadow-2xl">
-                            <h3 className="font-semibold text-sm text-slate-700 mb-3">
-                                Ganti Password User
-                            </h3>
-                            <form
-                                onSubmit={handleGantiPassword}
-                                className="space-y-2.5"
-                            >
-                                <input
-                                    type="text"
-                                    placeholder="Username"
-                                    value={passwordForm.data.username}
-                                    onChange={(e) =>
-                                        passwordForm.setData(
-                                            "username",
-                                            e.target.value,
-                                        )
-                                    }
-                                    className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none"
-                                    required
-                                />
-                                <input
-                                    type="password"
-                                    placeholder="Password Baru"
-                                    value={passwordForm.data.password_baru}
-                                    onChange={(e) =>
-                                        passwordForm.setData(
-                                            "password_baru",
-                                            e.target.value,
-                                        )
-                                    }
-                                    className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none"
-                                    required
-                                />
-                                <button
-                                    type="submit"
-                                    disabled={passwordForm.processing}
-                                    className="w-full bg-gradient-to-r from-brand to-brand-highlight text-white py-2 rounded-xl text-sm font-semibold shadow-lg disabled:opacity-50"
-                                >
-                                    Simpan
-                                </button>
-                            </form>
-                        </div>
-                    )}
+                    {/* Kolom Kanan: Detail & Keamanan */}
+                    <div className="lg:col-span-8 space-y-4">
+                        {(user.role === "guru" || user.role === "siswa") && (
+                            <FadeUp delay={0.05} className="rounded-2xl border border-violet-100 bg-white px-5 py-3.5 shadow-sm">
+                                <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
+                                    <h2 className="font-bold text-sm text-slate-700 inline-flex items-center gap-2">
+                                        <User className="w-4 h-4 text-brand" />
+                                        Informasi Profil
+                                    </h2>
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowModal(true)}
+                                        className="inline-flex items-center gap-1.5 bg-gradient-to-r from-brand to-brand-highlight text-white px-3 py-1.5 rounded-xl text-xs font-semibold shadow-sm hover:opacity-95 transition"
+                                    >
+                                        <Pencil className="w-3.5 h-3.5" />
+                                        Edit
+                                    </button>
+                                </div>
 
-                    {/* Kolom 3: Logout */}
-                    <div className="space-y-4">
-                        <button
-                            onClick={handleLogout}
-                            className="w-full bg-red-500 text-white py-3 rounded-2xl text-sm font-semibold shadow-lg hover:bg-red-600 transition"
-                        >
-                            Logout
-                        </button>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
+                                    {user.role === "siswa" && (
+                                        <InfoItem label="NIK" value={profil?.nik} />
+                                    )}
+                                    <InfoItem
+                                        label="Tempat, Tanggal Lahir"
+                                        value={
+                                            profil?.tempat_lahir || profil?.tanggal_lahir
+                                                ? `${profil?.tempat_lahir || "-"}, ${formatTgl(profil?.tanggal_lahir)}`
+                                                : "-"
+                                        }
+                                    />
+                                    <InfoItem label="Jenis Kelamin" value={jkLabel} />
+                                    <InfoItem label="Nomor HP" value={profil?.nomor_hp} />
+                                    {user.role === "guru" && (
+                                        <>
+                                            <InfoItem
+                                                label="Pendidikan Terakhir"
+                                                value={user.guru?.pendidikan_terakhir}
+                                            />
+                                            <InfoItem
+                                                label="Status Kepegawaian"
+                                                value={user.guru?.status_kepegawaian}
+                                            />
+                                            <InfoItem
+                                                label="Tanggal Mulai Tugas"
+                                                value={formatTgl(user.guru?.tanggal_mulai_tugas)}
+                                            />
+                                        </>
+                                    )}
+                                    {user.role === "siswa" && (
+                                        <>
+                                            <InfoItem label="Angkatan" value={user.siswa?.angkatan} />
+                                            <InfoItem
+                                                label="Tahun Masuk"
+                                                value={
+                                                    user.siswa?.tahun_masuk != null
+                                                        ? String(user.siswa.tahun_masuk)
+                                                        : null
+                                                }
+                                            />
+                                            <InfoItem
+                                                label="Status"
+                                                value={
+                                                    user.siswa?.status
+                                                        ? user.siswa.status.charAt(0).toUpperCase() + user.siswa.status.slice(1)
+                                                        : "-"
+                                                }
+                                            />
+                                        </>
+                                    )}
+                                    <div className="sm:col-span-2">
+                                        <InfoItem label="Alamat" value={alamatLengkap} />
+                                    </div>
+                                </div>
+
+                                {user.role === "siswa" && (
+                                    <div className="mt-4 pt-3 border-t border-slate-100">
+                                        <h3 className="font-bold text-xs text-slate-700 inline-flex items-center gap-1.5 mb-3">
+                                            <Users className="w-3.5 h-3.5 text-brand" />
+                                            Data Orang Tua
+                                        </h3>
+                                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-3">
+                                            <InfoItem label="Nama Ayah" value={user.siswa?.nama_ayah} />
+                                            <InfoItem label="NIK Ayah" value={user.siswa?.nik_ayah} />
+                                            <InfoItem label="Pekerjaan Ayah" value={user.siswa?.pekerjaan_ayah} />
+                                            <InfoItem label="Nama Ibu" value={user.siswa?.nama_ibu} />
+                                            <InfoItem label="NIK Ibu" value={user.siswa?.nik_ibu} />
+                                            <InfoItem label="Pekerjaan Ibu" value={user.siswa?.pekerjaan_ibu} />
+                                            <div className="sm:col-span-3">
+                                                <InfoItem
+                                                    label="No. HP Orang Tua"
+                                                    value={user.siswa?.no_hp_orang_tua}
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+                            </FadeUp>
+                        )}
+
+                        {(user.role === "guru" || user.role === "siswa") && (
+                            <FadeUp delay={0.1} className="rounded-2xl border border-violet-100 bg-white px-5 py-3.5 shadow-sm">
+                                <div className="flex items-center gap-2 pb-3 mb-3 border-b border-slate-100">
+                                    <KeyRound className="w-4 h-4 text-brand" />
+                                    <h2 className="font-bold text-sm text-slate-700">
+                                        Ganti Password
+                                    </h2>
+                                </div>
+                                <form onSubmit={handleSelfPassword} className="flex flex-col sm:flex-row gap-2.5">
+                                    <div className="relative flex-1">
+                                        <input
+                                            type={showSelfPassword ? "text" : "password"}
+                                            placeholder="Masukkan password baru"
+                                            value={selfPassword}
+                                            onChange={(e) => setSelfPassword(e.target.value)}
+                                            className="w-full border border-slate-200 rounded-xl pl-3.5 pr-10 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-violet-100"
+                                            required
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowSelfPassword((v) => !v)}
+                                            aria-label={showSelfPassword ? "Sembunyikan password" : "Lihat password"}
+                                            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                                        >
+                                            {showSelfPassword ? (
+                                                <EyeOff className="w-4 h-4" />
+                                            ) : (
+                                                <Eye className="w-4 h-4" />
+                                            )}
+                                        </button>
+                                    </div>
+                                    <button
+                                        type="submit"
+                                        disabled={selfPasswordSaving}
+                                        className="bg-gradient-to-r from-brand to-brand-highlight text-white px-5 py-2 rounded-xl text-sm font-semibold shadow-sm hover:opacity-95 disabled:opacity-50 shrink-0"
+                                    >
+                                        {selfPasswordSaving ? "Menyimpan..." : "Simpan Password"}
+                                    </button>
+                                </form>
+                            </FadeUp>
+                        )}
+
+                        {user.role === "admin" && (
+                            <FadeUp delay={0.05} className="rounded-2xl border border-violet-100 bg-white px-5 py-4 shadow-sm">
+                                <div className="pb-3 mb-3 border-b border-slate-100">
+                                    <h2 className="font-bold text-sm text-slate-700 inline-flex items-center gap-2">
+                                        <KeyRound className="w-4 h-4 text-brand" />
+                                        Ganti Password User
+                                    </h2>
+                                    <p className="mt-1 text-xs text-slate-500">
+                                        Reset password untuk akun admin, guru, atau siswa berdasarkan username / NIS.
+                                    </p>
+                                </div>
+                                <form onSubmit={handleGantiPassword} className="space-y-3">
+                                    <div>
+                                        <label
+                                            htmlFor="reset-username"
+                                            className="block text-xs font-semibold text-slate-600 mb-1"
+                                        >
+                                            Username / NIS
+                                        </label>
+                                        <input
+                                            id="reset-username"
+                                            type="text"
+                                            placeholder="Contoh: admin, guru, atau NIS siswa"
+                                            value={passwordForm.data.username}
+                                            onChange={(e) =>
+                                                passwordForm.setData("username", e.target.value)
+                                            }
+                                            className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-violet-100"
+                                            required
+                                        />
+                                    </div>
+                                    <div>
+                                        <label
+                                            htmlFor="reset-password"
+                                            className="block text-xs font-semibold text-slate-600 mb-1"
+                                        >
+                                            Password Baru
+                                        </label>
+                                        <div className="relative">
+                                            <input
+                                                id="reset-password"
+                                                type={showAdminPassword ? "text" : "password"}
+                                                placeholder="Masukkan password baru"
+                                                value={passwordForm.data.password_baru}
+                                                onChange={(e) =>
+                                                    passwordForm.setData(
+                                                        "password_baru",
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                className="w-full border border-slate-200 rounded-xl pl-3.5 pr-10 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-violet-100"
+                                                required
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowAdminPassword((v) => !v)}
+                                                aria-label={showAdminPassword ? "Sembunyikan password" : "Lihat password"}
+                                                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                                            >
+                                                {showAdminPassword ? (
+                                                    <EyeOff className="w-4 h-4" />
+                                                ) : (
+                                                    <Eye className="w-4 h-4" />
+                                                )}
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <button
+                                        type="submit"
+                                        disabled={passwordForm.processing}
+                                        className="w-full sm:w-auto bg-gradient-to-r from-brand to-brand-highlight text-white px-6 py-2 rounded-xl text-sm font-semibold shadow-sm hover:opacity-95 disabled:opacity-50"
+                                    >
+                                        {passwordForm.processing ? "Menyimpan..." : "Simpan Password"}
+                                    </button>
+                                </form>
+                            </FadeUp>
+                        )}
                     </div>
                 </div>
 
@@ -367,7 +539,7 @@ export default function ProfilView({ auth }: AuthProps) {
                                 className="fixed inset-0 bg-black/50"
                                 onClick={() => setShowModal(false)}
                             ></div>
-                            <div className="relative bg-white rounded-[30px] shadow-2xl w-full max-w-md p-6 border border-violet-100 my-4">
+                            <div className="relative bg-white rounded-2xl shadow-xl w-full max-w-md p-5 border border-violet-100 my-4">
                                 <h3 className="font-semibold text-lg mb-4">
                                     Edit Profil
                                 </h3>
@@ -657,26 +829,6 @@ export default function ProfilView({ auth }: AuthProps) {
                                                     </option>
                                                 ))}
                                             </select>
-
-                                            <select
-                                                value={data.program_studi}
-                                                onChange={(e) =>
-                                                    setData(
-                                                        "program_studi",
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                className="w-full border border-slate-200 rounded-2xl px-4 py-2.5 text-sm bg-white outline-none"
-                                            >
-                                                <option value="">
-                                                    Pilih Jurusan
-                                                </option>
-                                                {prodiList.map((p) => (
-                                                    <option key={p} value={p}>
-                                                        {p}
-                                                    </option>
-                                                ))}
-                                            </select>
                                             <input
                                                 type="text"
                                                 placeholder="Kelas"
@@ -807,15 +959,6 @@ export default function ProfilView({ auth }: AuthProps) {
                                             />
                                         </>
                                     )}
-                                    <input
-                                        type="password"
-                                        placeholder="Password Baru (opsional)"
-                                        value={data.password}
-                                        onChange={(e) =>
-                                            setData("password", e.target.value)
-                                        }
-                                        className="w-full border border-slate-200 rounded-2xl px-4 py-2.5 text-sm outline-none"
-                                    />
                                     <div className="flex gap-2 pt-2">
                                         <button
                                             type="button"
@@ -842,12 +985,14 @@ export default function ProfilView({ auth }: AuthProps) {
     );
 }
 
-const Row = ({ label, value }: { label: string; value: ReactNode }) => (
-    <div className="flex justify-between">
-        <span className="text-slate-400">{label}</span>
-        <span className="font-medium text-slate-600 text-right ml-4">
+const InfoItem = ({ label, value }: { label: string; value?: string | null }) => (
+    <div className="min-w-0">
+        <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400">
+            {label}
+        </p>
+        <p className="mt-0.5 text-xs font-semibold text-slate-700 break-words">
             {value || "-"}
-        </span>
+        </p>
     </div>
 );
 

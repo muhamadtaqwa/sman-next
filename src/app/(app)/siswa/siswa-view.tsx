@@ -41,11 +41,6 @@ export default function SiswaView({ siswas, kelasList = [], filters, auth }: Stu
             });
     };
 
-    const prodiList = [
-        "Rekayasa Perangkat Lunak",
-        "Teknik Komputer dan Jaringan",
-    ];
-
     const { data, setData, post, put, reset, processing } = useActionForm({
         nis: "",
         jenis_kelamin: "",
@@ -58,7 +53,6 @@ export default function SiswaView({ siswas, kelasList = [], filters, auth }: Stu
         kecamatan: "",
         kabupaten: "",
         provinsi: "",
-        program_studi: "",
         kelas: "",
         angkatan: "",
         tahun_masuk: "" as string | number,
@@ -179,7 +173,6 @@ export default function SiswaView({ siswas, kelasList = [], filters, auth }: Stu
             kecamatan: siswa.kecamatan || "",
             kabupaten: siswa.kabupaten || "",
             provinsi: siswa.provinsi || "",
-            program_studi: siswa.program_studi || "",
             kelas: siswa.kelas || "",
             angkatan: siswa.angkatan || "",
             tahun_masuk: siswa.tahun_masuk || "",
@@ -258,7 +251,7 @@ export default function SiswaView({ siswas, kelasList = [], filters, auth }: Stu
                 <div className="space-y-2 mb-4">
                     <input
                         type="text"
-                        placeholder="Cari nama atau NISN..."
+                        placeholder="Cari nama atau NIS..."
                         value={search}
                         onChange={(e) => handleSearch(e.target.value)}
                         className="w-full border border-slate-200 rounded-2xl px-5 py-3 text-sm focus:border-brand focus:ring-4 focus:ring-violet-100 outline-none"
@@ -408,12 +401,6 @@ export default function SiswaView({ siswas, kelasList = [], filters, auth }: Stu
                                         }
                                     />
                                 )}
-                                {siswa.program_studi && (
-                                    <Row
-                                        label="Jurusan"
-                                        value={siswa.program_studi}
-                                    />
-                                )}
                                 {siswa.angkatan && (
                                     <Row
                                         label="Angkatan"
@@ -504,7 +491,7 @@ export default function SiswaView({ siswas, kelasList = [], filters, auth }: Stu
                                     <div className="md:grid md:grid-rows-9 md:grid-flow-col md:auto-cols-fr md:gap-x-4 md:gap-y-3 space-y-3 md:space-y-0">
                                         <input
                                             type="text"
-                                            placeholder="NISN *"
+                                            placeholder="NIS *"
                                             value={data.nis}
                                             onChange={(e) =>
                                                 setData("nis", e.target.value)
@@ -669,24 +656,6 @@ export default function SiswaView({ siswas, kelasList = [], filters, auth }: Stu
                                                     value={d.name}
                                                 >
                                                     {d.name}
-                                                </option>
-                                            ))}
-                                        </select>
-
-                                        <select
-                                            value={data.program_studi}
-                                            onChange={(e) =>
-                                                setData(
-                                                    "program_studi",
-                                                    e.target.value,
-                                                )
-                                            }
-                                            className="w-full border border-slate-200 rounded-2xl px-4 py-2.5 text-sm bg-white outline-none"
-                                        >
-                                            <option value="">Jurusan</option>
-                                            {prodiList.map((p) => (
-                                                <option key={p} value={p}>
-                                                    {p}
                                                 </option>
                                             ))}
                                         </select>

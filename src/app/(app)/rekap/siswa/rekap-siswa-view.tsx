@@ -105,7 +105,7 @@ export default function RekapSiswaView({ siswas, filters }: StudentListProps) {
 
                 <input
                     type="text"
-                    placeholder="Cari nama atau NISN..."
+                    placeholder="Cari nama atau NIS..."
                     value={search}
                     onChange={(e) => handleSearch(e.target.value)}
                     className="w-full border border-slate-200 rounded-2xl px-5 py-3 text-sm focus:border-brand focus:ring-4 focus:ring-violet-100 outline-none mb-4"

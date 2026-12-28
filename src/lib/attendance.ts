@@ -31,6 +31,13 @@ function withoutKey<T extends { key: string }>(row: T): Omit<T, "key"> {
   return rest as Omit<T, "key">;
 }
 
+function sortByClassAndName(a: { kelas: string | null; nama: string }, b: { kelas: string | null; nama: string }) {
+  const kA = a.kelas ?? "";
+  const kB = b.kelas ?? "";
+  if (kA !== kB) return sortClasses(kA, kB);
+  return a.nama.localeCompare(b.nama, "id");
+}
+
 export async function studentAttendance(actor: Actor, query: Record<string, string>) {
   const db = getDb();
   const today = sqlDate(jakarta().date);
@@ -141,18 +148,20 @@ export async function studentAttendance(actor: Actor, query: Record<string, stri
       tanggal, mode, bulan, tahun, kegiatan, kelas, kelasList,
       hadir: [],
       tidakHadir: [],
-      rekap: people.map((item) => {
-        const person = withoutKey(item);
-        const s = summaryByNis.get(person.nis);
-        const hadir = s?.total_hadir ?? 0;
-        return {
-          ...person,
-          total_hadir: hadir,
-          total_tidak: Math.max(0, hari - hadir),
-          total_terlambat: s?.total_terlambat ?? 0,
-          terakhir_hadir: s?.terakhir_hadir ?? null,
-        };
-      }),
+      rekap: people
+        .map((item) => {
+          const person = withoutKey(item);
+          const s = summaryByNis.get(person.nis);
+          const hadir = s?.total_hadir ?? 0;
+          return {
+            ...person,
+            total_hadir: hadir,
+            total_tidak: Math.max(0, hari - hadir),
+            total_terlambat: s?.total_terlambat ?? 0,
+            terakhir_hadir: s?.terakhir_hadir ?? null,
+          };
+        })
+        .sort(sortByClassAndName),
     };
   }
 
@@ -170,7 +179,7 @@ export async function studentAttendance(actor: Actor, query: Record<string, stri
           ...studentScope,
           ...(nisInPeople ? { nis: { in: nisInPeople } } : {}),
         },
-        orderBy: [{ tanggal: "asc" }, { jam_masuk: "asc" }],
+        orderBy: [{ tanggal: "desc" }, { jam_masuk: "desc" }, { id: "desc" }],
       }).then(async (rows) => {
         const uniqueNis = [...new Set(rows.map((row) => row.nis))];
         const names = uniqueNis.length ? await db.siswa.findMany({
@@ -185,7 +194,10 @@ export async function studentAttendance(actor: Actor, query: Record<string, stri
       });
 
   const presentKeys = new Set(records.map((row) => row.key));
-  const absent = people.filter(({ key }) => !presentKeys.has(key)).map(withoutKey);
+  const absent = people
+    .filter(({ key }) => !presentKeys.has(key))
+    .map(withoutKey)
+    .sort(sortByClassAndName);
   return {
     tanggal, mode, bulan, tahun, kegiatan, kelas, kelasList,
     hadir: records.map(withoutKey),

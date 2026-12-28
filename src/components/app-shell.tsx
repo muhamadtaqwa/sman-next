@@ -34,8 +34,8 @@ type Item = { label: string; path: string; icon: LucideIcon; roles: ShellRole[] 
 const menuUtama: Item[] = [
   { label: "Dashboard", path: "/", icon: Home, roles: ["admin", "guru", "siswa"] },
   { label: "QR Code", path: "/qr", icon: QrCode, roles: ["admin", "guru", "siswa"] },
+  { label: "Presensi", path: "/presensi-siswa", icon: ClipboardCheck, roles: ["admin", "guru", "siswa"] },
   { label: "Timeline", path: "/timeline", icon: CalendarDays, roles: ["admin", "guru", "siswa"] },
-  { label: "Presensi Siswa", path: "/presensi-siswa", icon: ClipboardCheck, roles: ["admin", "guru"] },
 ];
 
 const menuData: Item[] = [
@@ -56,23 +56,23 @@ const menuLainnya: Item[] = [
 const bottomNavByRole: Record<ShellRole, (Omit<Item, "roles"> & { isCenter?: boolean })[]> = {
   admin: [
     { label: "Beranda", path: "/", icon: Home },
-    { label: "Bayar", path: "/pembayaran", icon: Wallet },
-    { label: "QR", path: "/qr", icon: QrCode, isCenter: true },
-    { label: "Rekap", path: "/rekap", icon: ChartBar },
     { label: "Presensi", path: "/presensi-siswa", icon: ClipboardCheck },
+    { label: "QR", path: "/qr", icon: QrCode, isCenter: true },
+    { label: "Bayar", path: "/pembayaran", icon: Wallet },
+    { label: "Rekap", path: "/rekap", icon: ChartBar },
   ],
   guru: [
     { label: "Beranda", path: "/", icon: Home },
-    { label: "Timeline", path: "/timeline", icon: CalendarDays },
-    { label: "QR", path: "/qr", icon: QrCode, isCenter: true },
     { label: "Presensi", path: "/presensi-siswa", icon: ClipboardCheck },
+    { label: "QR", path: "/qr", icon: QrCode, isCenter: true },
+    { label: "Modul", path: "/rpp", icon: FileText },
     { label: "Profil", path: "/profil", icon: User },
   ],
   siswa: [
     { label: "Beranda", path: "/", icon: Home },
-    { label: "Timeline", path: "/timeline", icon: CalendarDays },
-    { label: "QR", path: "/qr", icon: QrCode, isCenter: true },
     { label: "Presensi", path: "/presensi-siswa", icon: ClipboardCheck },
+    { label: "QR", path: "/qr", icon: QrCode, isCenter: true },
+    { label: "Timeline", path: "/timeline", icon: CalendarDays },
     { label: "Profil", path: "/profil", icon: User },
   ],
 };

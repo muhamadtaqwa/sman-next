@@ -289,7 +289,7 @@ export default function PembayaranView({ pembayaran, siswas, jenisPembayaran, fi
                 <div className="mb-4">
                     <input
                         type="text"
-                        placeholder="Cari NISN, nama siswa, atau pembayaran..."
+                        placeholder="Cari NIS, nama siswa, atau pembayaran..."
                         value={search}
                         onChange={(e) => handleSearch(e.target.value)}
                         className="w-full border border-slate-200 rounded-2xl px-5 py-3 text-sm focus:border-brand focus:ring-4 focus:ring-violet-100 outline-none"
@@ -527,7 +527,7 @@ export default function PembayaranView({ pembayaran, siswas, jenisPembayaran, fi
                                 />
                                 <input
                                     type="text"
-                                    placeholder="Kecualikan NISN (pisah koma)"
+                                    placeholder="Kecualikan NIS (pisah koma)"
                                     value={generateForm.data.kecualikan}
                                     onChange={(e) =>
                                         generateForm.setData(
@@ -617,7 +617,7 @@ export default function PembayaranView({ pembayaran, siswas, jenisPembayaran, fi
                                     {p.nama_pembayaran}
                                 </h3>
                                 <div className="text-[11px] text-slate-500 space-y-0.5 mb-2">
-                                    <Row label="NISN" value={p.nis} />
+                                    <Row label="NIS" value={p.nis} />
                                     <Row
                                         label="Siswa"
                                         value={p.siswa?.nama_lengkap}

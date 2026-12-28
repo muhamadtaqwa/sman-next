@@ -15,7 +15,7 @@ export async function attendanceAction(actor: Actor, segment: string | undefined
   const tanggal = sqlDate(now.date);
   const jam = time.parse(now.time);
 
-  // Presensi siswa hanya dicatat oleh guru atau admin dengan scan QR / input manual NISN
+  // Presensi siswa hanya dicatat oleh guru atau admin dengan scan QR / input manual NIS
   allow(actor, "admin", "guru");
 
   if (method === "POST" && !segment && !sub) {
@@ -26,14 +26,14 @@ export async function attendanceAction(actor: Actor, segment: string | undefined
       jarak: distance,
     }), input);
     const code = (data.qr_code ?? data.nis ?? "").trim();
-    if (!code) throw new HttpError(422, "QR Code atau NISN siswa wajib diisi.", { qr_code: "QR Code atau NISN wajib diisi." });
+    if (!code) throw new HttpError(422, "QR Code atau NIS siswa wajib diisi.", { qr_code: "QR Code atau NIS wajib diisi." });
 
     const { studentName, activityLabel } = await db.$transaction(async (tx) => {
       const target = await tx.siswa.findFirst({
         where: { OR: [{ nis: code }, { qr_code: code }] },
         select: { id: true, nis: true, nama_lengkap: true, jenis_kelamin: true },
       });
-      if (!target) throw new HttpError(404, "QR atau NISN siswa tidak ditemukan.", { qr_code: "Siswa tidak ditemukan." });
+      if (!target) throw new HttpError(404, "QR atau NIS siswa tidak ditemukan.", { qr_code: "Siswa tidak ditemukan." });
       await tx.$queryRaw`SELECT id FROM siswas WHERE id = ${target.id} FOR UPDATE`;
 
       const resolved = resolveStudentActivity(data.kegiatan, now.date, now.time, target.jenis_kelamin);

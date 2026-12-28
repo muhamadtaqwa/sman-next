@@ -47,6 +47,7 @@ export default function PresensiSiswaView({
     const filteredRekap = rekap.filter((r) => {
         if (!matchesSearch(r.nama, r.nis)) return false;
         if (isKehadiran && statusFilter === "terlambat" && (r.total_terlambat || 0) === 0) return false;
+        if (isKehadiran && statusFilter === "tepat_waktu" && ((r.total_hadir || 0) === 0 || (r.total_terlambat || 0) > 0)) return false;
         return true;
     });
 
@@ -138,8 +139,27 @@ export default function PresensiSiswaView({
                     ))}
                 </div>
 
-                {/* Filter Kegiatan & Kelas */}
-                <div className={`grid gap-2 mb-3 ${isSiswa ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2"}`}>
+                {/* Filter Utama: Tanggal (Harian), Kegiatan & Kelas */}
+                <div
+                    className={`grid gap-2 mb-3 ${
+                        activeMode === "harian"
+                            ? isSiswa
+                                ? "grid-cols-1 sm:grid-cols-2"
+                                : "grid-cols-1 sm:grid-cols-3"
+                            : isSiswa
+                              ? "grid-cols-1"
+                              : "grid-cols-1 sm:grid-cols-2"
+                    }`}
+                >
+                    {activeMode === "harian" && (
+                        <input
+                            type="date"
+                            value={selectedDate}
+                            onChange={handleDateChange}
+                            aria-label="Filter tanggal presensi"
+                            className="w-full border border-slate-200 rounded-2xl px-4 py-2.5 text-sm bg-white outline-none focus:border-brand focus:ring-2 focus:ring-violet-100"
+                        />
+                    )}
                     <select
                         value={selectedKegiatan}
                         onChange={handleKegiatanChange}
@@ -173,12 +193,47 @@ export default function PresensiSiswaView({
                     )}
                 </div>
 
+                {/* Filter Periode Bulanan (di atas baris pencarian) */}
+                {activeMode === "bulanan" && (
+                    <div className="grid grid-cols-2 gap-2 mb-3">
+                        <select
+                            value={bulan}
+                            onChange={handleBulanChange}
+                            aria-label="Filter bulan"
+                            className="border border-slate-200 rounded-2xl px-4 py-2.5 text-sm bg-white outline-none focus:border-brand focus:ring-2 focus:ring-violet-100"
+                        >
+                            {Array.from({ length: 12 }, (_, i) => i + 1).map((b) => (
+                                <option key={b} value={b}>
+                                    {new Date(2024, b - 1).toLocaleDateString("id-ID", {
+                                        month: "long",
+                                    })}
+                                </option>
+                            ))}
+                        </select>
+                        <select
+                            value={tahun}
+                            onChange={handleTahunChange}
+                            aria-label="Filter tahun"
+                            className="border border-slate-200 rounded-2xl px-4 py-2.5 text-sm bg-white outline-none focus:border-brand focus:ring-2 focus:ring-violet-100"
+                        >
+                            {Array.from(
+                                { length: 5 },
+                                (_, i) => Number(tanggal.slice(0, 4)) - i,
+                            ).map((t) => (
+                                <option key={t} value={t}>
+                                    {t}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                )}
+
                 {/* Pencarian & Filter Status */}
                 {!isSiswa && (
                     <div className={`grid gap-2 mb-3 ${isKehadiran ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-1"}`}>
                         <input
                             type="text"
-                            placeholder="Cari nama atau NISN..."
+                            placeholder="Cari nama atau NIS..."
                             value={searchText}
                             onChange={(e) => setSearchText(e.target.value)}
                             className={`border border-slate-200 rounded-2xl px-4 py-2.5 text-sm bg-white outline-none focus:border-brand focus:ring-2 focus:ring-violet-100 ${isKehadiran ? "sm:col-span-2" : ""}`}
@@ -195,18 +250,6 @@ export default function PresensiSiswaView({
                                 <option value="terlambat">Terlambat</option>
                             </select>
                         )}
-                    </div>
-                )}
-
-                {/* Tanggal - hanya harian */}
-                {activeMode === "harian" && (
-                    <div className="mb-3">
-                        <input
-                            type="date"
-                            value={selectedDate}
-                            onChange={handleDateChange}
-                            className="w-full border border-slate-200 rounded-2xl px-4 py-2.5 text-sm outline-none"
-                        />
                     </div>
                 )}
 
@@ -262,7 +305,7 @@ export default function PresensiSiswaView({
                                             </div>
                                             <div className="flex items-center gap-2 shrink-0">
                                                 {isKehadiran && p.status === "terlambat" && (
-                                                    <span className="text-[10px] bg-red-50 text-red-500 px-2 py-0.5 rounded-full shrink-0">
+                                                    <span className="text-[10px] bg-amber-50 text-amber-600 dark:text-amber-400 px-2 py-0.5 rounded-full font-semibold shrink-0">
                                                         Terlambat
                                                     </span>
                                                 )}
@@ -367,7 +410,7 @@ export default function PresensiSiswaView({
                                     </div>
                                     <div className="flex gap-3 text-center shrink-0">
                                         <div>
-                                            <p className="text-sm font-bold text-emerald-600">
+                                            <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
                                                 {r.total_hadir}
                                             </p>
                                             <p className="text-[10px] text-slate-400">
@@ -384,7 +427,7 @@ export default function PresensiSiswaView({
                                         </div>
                                         {isKehadiran && (
                                             <div>
-                                                <p className="text-sm font-bold text-amber-500">
+                                                <p className="text-sm font-bold text-amber-600 dark:text-amber-400">
                                                     {r.total_terlambat || 0}
                                                 </p>
                                                 <p className="text-[10px] text-slate-400">
@@ -401,101 +444,64 @@ export default function PresensiSiswaView({
 
                 {/* BULANAN */}
                 {activeMode === "bulanan" && (
-                    <>
-                        <div className="grid grid-cols-2 gap-2 mb-4">
-                            <select
-                                value={bulan}
-                                onChange={handleBulanChange}
-                                className="border border-slate-200 rounded-2xl px-4 py-2.5 text-sm bg-white outline-none"
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        {filteredRekap.length === 0 && (
+                            <p className="text-center text-slate-400 py-10 md:col-span-2">
+                                {rekap.length === 0 ? "Belum ada data" : "Tidak ada siswa sesuai filter"}
+                            </p>
+                        )}
+                        {filteredRekap.map((r) => (
+                            <div
+                                key={r.nis}
+                                className="rounded-2xl border border-violet-100 bg-white px-4 py-2 shadow-sm"
                             >
-                                {Array.from(
-                                    { length: 12 },
-                                    (_, i) => i + 1,
-                                ).map((b) => (
-                                    <option key={b} value={b}>
-                                        {new Date(
-                                            2024,
-                                            b - 1,
-                                        ).toLocaleDateString("id-ID", {
-                                            month: "long",
-                                        })}
-                                    </option>
-                                ))}
-                            </select>
-                            <select
-                                value={tahun}
-                                onChange={handleTahunChange}
-                                className="border border-slate-200 rounded-2xl px-4 py-2.5 text-sm bg-white outline-none"
-                            >
-                                {Array.from(
-                                    { length: 5 },
-                                    (_, i) => Number(tanggal.slice(0, 4)) - i,
-                                ).map((t) => (
-                                    <option key={t} value={t}>
-                                        {t}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                            {filteredRekap.length === 0 && (
-                                <p className="text-center text-slate-400 py-10 md:col-span-2">
-                                    {rekap.length === 0 ? "Belum ada data" : "Tidak ada siswa sesuai filter"}
-                                </p>
-                            )}
-                            {filteredRekap.map((r) => (
-                                <div
-                                    key={r.nis}
-                                    className="rounded-2xl border border-violet-100 bg-white px-4 py-2 shadow-sm"
-                                >
-                                    <div className="flex items-center justify-between gap-2">
-                                        <div className="flex items-center gap-2 min-w-0 flex-1">
-                                            <div className="w-8 h-8 bg-brand rounded-full flex items-center justify-center text-white font-bold text-xs shrink-0">
-                                                {r.nama?.charAt(0)}
-                                            </div>
-                                            <div className="min-w-0 flex-1">
-                                                <p className="font-semibold text-sm text-slate-800 truncate" title={r.nama}>
-                                                    {r.nama}
-                                                </p>
-                                                <p className="text-xs text-slate-400 truncate">
-                                                    {r.nis}
-                                                </p>
-                                            </div>
+                                <div className="flex items-center justify-between gap-2">
+                                    <div className="flex items-center gap-2 min-w-0 flex-1">
+                                        <div className="w-8 h-8 bg-brand rounded-full flex items-center justify-center text-white font-bold text-xs shrink-0">
+                                            {r.nama?.charAt(0)}
                                         </div>
-                                        <div className="flex gap-3 text-center shrink-0">
-                                            <div>
-                                                <p className="text-sm font-bold text-emerald-600">
-                                                    {r.total_hadir}
-                                                </p>
-                                                <p className="text-[10px] text-slate-400">
-                                                    Hadir
-                                                </p>
-                                            </div>
-                                            <div>
-                                                <p className="text-sm font-bold text-red-500">
-                                                    {r.total_tidak}
-                                                </p>
-                                                <p className="text-[10px] text-slate-400">
-                                                    Tidak
-                                                </p>
-                                            </div>
-                                            {isKehadiran && (
-                                                <div>
-                                                    <p className="text-sm font-bold text-amber-500">
-                                                        {r.total_terlambat || 0}
-                                                    </p>
-                                                    <p className="text-[10px] text-slate-400">
-                                                        Terlambat
-                                                    </p>
-                                                </div>
-                                            )}
+                                        <div className="min-w-0 flex-1">
+                                            <p className="font-semibold text-sm text-slate-800 truncate" title={r.nama}>
+                                                {r.nama}
+                                            </p>
+                                            <p className="text-xs text-slate-400 truncate">
+                                                {r.nis}
+                                                {!selectedKelas && r.kelas ? ` • ${r.kelas}` : ""}
+                                            </p>
                                         </div>
                                     </div>
+                                    <div className="flex gap-3 text-center shrink-0">
+                                        <div>
+                                            <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
+                                                {r.total_hadir}
+                                            </p>
+                                            <p className="text-[10px] text-slate-400">
+                                                Hadir
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <p className="text-sm font-bold text-red-500">
+                                                {r.total_tidak}
+                                            </p>
+                                            <p className="text-[10px] text-slate-400">
+                                                Tidak
+                                            </p>
+                                        </div>
+                                        {isKehadiran && (
+                                            <div>
+                                                <p className="text-sm font-bold text-amber-600 dark:text-amber-400">
+                                                    {r.total_terlambat || 0}
+                                                </p>
+                                                <p className="text-[10px] text-slate-400">
+                                                    Terlambat
+                                                </p>
+                                            </div>
+                                        )}
+                                    </div>
                                 </div>
-                            ))}
-                        </div>
-                    </>
+                            </div>
+                        ))}
+                    </div>
                 )}
             </div>
         </>

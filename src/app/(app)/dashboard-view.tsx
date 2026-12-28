@@ -471,7 +471,7 @@ export default function DashboardView({
                         <FadeUp delay={0.05} className="grid grid-cols-2 gap-2">
                             <div className="rounded-2xl border border-violet-100 bg-white px-3 py-2 shadow-sm">
                                 <p className="text-[11px] text-slate-400">
-                                    NISN
+                                    NIS
                                 </p>
                                 <p className="mt-1 text-lg font-bold text-brand">
                                     {user.siswa?.nis}
@@ -511,69 +511,73 @@ export default function DashboardView({
                             </select>
                         </FadeUp>
 
-                        <FadeUp delay={0.12} className="rounded-2xl border border-violet-100 bg-white px-4 py-2.5 shadow-sm">
-                            <div className="flex items-center justify-between gap-2 mb-3">
-                                <h2 className="text-sm font-bold text-slate-700">
-                                    {filter.kegiatanLabel} Bulan Ini
-                                </h2>
-                                <div className="flex items-center gap-1.5 text-[11px] font-semibold tabular-nums shrink-0">
-                                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-700 dark:text-emerald-400">
-                                        {ringkasanSiswa?.hadirBulanIni ?? 0} hadir
-                                    </span>
-                                    {filter.hasLate && (ringkasanSiswa?.terlambatBulanIni ?? 0) > 0 && (
-                                        <span className="rounded-full bg-amber-50 px-2 py-0.5 text-amber-700 dark:text-amber-400">
-                                            {ringkasanSiswa.terlambatBulanIni} telat
+                        <FadeUp delay={0.12} className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+                            <div className="rounded-2xl border border-violet-100 bg-white px-4 py-2.5 shadow-sm flex flex-col">
+                                <div className="flex items-center justify-between gap-2 mb-3">
+                                    <h2 className="text-sm font-bold text-slate-700">
+                                        {filter.kegiatanLabel} Bulan Ini
+                                    </h2>
+                                    <div className="flex items-center gap-1.5 text-[11px] font-semibold tabular-nums shrink-0">
+                                        <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-700 dark:text-emerald-400">
+                                            {ringkasanSiswa?.hadirBulanIni ?? 0} hadir
                                         </span>
-                                    )}
-                                </div>
-                            </div>
-                            <CalendarPresensi
-                                data={presensiSiswa || []}
-                                lateDates={presensiSiswaTerlambat}
-                                showLate={filter.hasLate}
-                                serverDate={serverDate}
-                            />
-                        </FadeUp>
-
-                        <FadeUp delay={0.16} className="rounded-2xl border border-violet-100 bg-white px-4 py-2.5 shadow-sm">
-                            <h2 className="text-sm font-bold text-slate-700 mb-2">
-                                Grafik {filter.kegiatanLabel} Minggu Ini
-                            </h2>
-                            <ResponsiveContainer width="100%" height={200}>
-                                <BarChart data={grafikPresensiSiswaUser}>
-                                    <CartesianGrid
-                                        strokeDasharray="3 3"
-                                        stroke="#e2e8f0"
-                                    />
-                                    <XAxis
-                                        dataKey="hari"
-                                        tick={{ fontSize: 11 }}
-                                        tickFormatter={(h) => String(h).slice(0, 3)}
-                                    />
-                                    <Tooltip />
-                                    <Legend
-                                        wrapperStyle={{ fontSize: "11px" }}
-                                        iconSize={9}
-                                        formatter={(value) => (
-                                            <span style={{ fontSize: "11px", lineHeight: 1 }}>
-                                                {value}
+                                        {filter.hasLate && (ringkasanSiswa?.terlambatBulanIni ?? 0) > 0 && (
+                                            <span className="rounded-full bg-amber-50 px-2 py-0.5 text-amber-700 dark:text-amber-400">
+                                                {ringkasanSiswa.terlambatBulanIni} telat
                                             </span>
                                         )}
-                                    />
-                                    <Bar
-                                        dataKey="hadir"
-                                        name="Hadir"
-                                        fill="#10b981"
-                                        radius={[4, 4, 0, 0]}
-                                    />
-                                    <Bar
-                                        dataKey="tidak"
-                                        name="Belum"
-                                        fill="#ef4444"
-                                        radius={[4, 4, 0, 0]}
-                                    />
-                                </BarChart>
-                            </ResponsiveContainer>
+                                    </div>
+                                </div>
+                                <CalendarPresensi
+                                    data={presensiSiswa || []}
+                                    lateDates={presensiSiswaTerlambat}
+                                    showLate={filter.hasLate}
+                                    serverDate={serverDate}
+                                />
+                            </div>
+
+                            <div className="rounded-2xl border border-violet-100 bg-white px-4 py-2.5 shadow-sm flex flex-col">
+                                <h2 className="text-sm font-bold text-slate-700 mb-2">
+                                    Grafik {filter.kegiatanLabel} Minggu Ini
+                                </h2>
+                                <div className="flex-1 min-h-[240px]">
+                                    <ResponsiveContainer width="100%" height="100%">
+                                        <BarChart data={grafikPresensiSiswaUser}>
+                                            <CartesianGrid
+                                                strokeDasharray="3 3"
+                                                stroke="#e2e8f0"
+                                            />
+                                            <XAxis
+                                                dataKey="hari"
+                                                tick={{ fontSize: 11 }}
+                                                tickFormatter={(h) => String(h).slice(0, 3)}
+                                            />
+                                            <Tooltip />
+                                            <Legend
+                                                wrapperStyle={{ fontSize: "11px" }}
+                                                iconSize={9}
+                                                formatter={(value) => (
+                                                    <span style={{ fontSize: "11px", lineHeight: 1 }}>
+                                                        {value}
+                                                    </span>
+                                                )}
+                                            />
+                                            <Bar
+                                                dataKey="hadir"
+                                                name="Hadir"
+                                                fill="#10b981"
+                                                radius={[4, 4, 0, 0]}
+                                            />
+                                            <Bar
+                                                dataKey="tidak"
+                                                name="Belum"
+                                                fill="#ef4444"
+                                                radius={[4, 4, 0, 0]}
+                                            />
+                                        </BarChart>
+                                    </ResponsiveContainer>
+                                </div>
+                            </div>
                         </FadeUp>
                     </>
                 )}

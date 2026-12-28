@@ -34,6 +34,55 @@ function getJakartaClock() {
     return { date, time };
 }
 
+function stopStreamTracks(stream: MediaStream | null) {
+    if (!stream) return;
+    for (const track of stream.getTracks()) {
+        try {
+            track.stop();
+        } catch {
+            // Abaikan jika track sudah berhenti
+        }
+    }
+}
+
+function stopReaderVideos(container?: HTMLElement | null) {
+    const root = container ?? document.getElementById("reader");
+    const videos = root ? root.querySelectorAll("video") : [];
+    videos.forEach((video) => {
+        // Lepas handler onabort milik html5-qrcode agar tidak melempar Runtime Error
+        video.onabort = null;
+        video.onpause = null;
+        const media = video.srcObject;
+        if (media instanceof MediaStream) stopStreamTracks(media);
+        video.srcObject = null;
+    });
+}
+
+async function safeStopScanner(
+    scanner: Html5Qrcode | null,
+    stream: MediaStream | null,
+    container?: HTMLElement | null,
+) {
+    // 1. Hentikan lewat API html5-qrcode terlebih dahulu agar handler video internalnya bersih
+    if (scanner) {
+        try {
+            if (scanner.isScanning) {
+                await scanner.stop();
+            }
+        } catch {
+            // html5-qrcode dapat melempar error sinkron jika scanner belum berjalan/sudah berhenti
+        }
+        try {
+            scanner.clear();
+        } catch {
+            // Abaikan jika elemen DOM sudah dilepas
+        }
+    }
+    // 2. Jaring pengaman: pastikan semua MediaStreamTrack fisik benar-benar mati
+    stopStreamTracks(stream);
+    stopReaderVideos(container);
+}
+
 export default function QrView({
     auth,
     presensiKegiatanHariIni = [],
@@ -58,7 +107,10 @@ export default function QrView({
     const [scanFlash, setScanFlash] = useState<{ id: number; ok: boolean } | null>(null);
 
     const scannerRef = useRef<Html5Qrcode | null>(null);
-    const startingRef = useRef(false);
+    const readerRef = useRef<HTMLDivElement | null>(null);
+    const streamRef = useRef<MediaStream | null>(null);
+    const scanSessionRef = useRef(0);
+    const opQueueRef = useRef<Promise<void>>(Promise.resolve());
     const mountedRef = useRef(true);
     const audioCtxRef = useRef<AudioContext | null>(null);
     const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -87,42 +139,61 @@ export default function QrView({
         };
     }, [isSiswa]);
 
-    const safeStopScanner = async (scanner: Html5Qrcode | null) => {
-        if (!scanner) return;
-        try {
-            if (scanner.isScanning) {
-                await scanner.stop();
-            }
-        } catch {
-            // html5-qrcode dapat melempar error sinkron jika scanner belum berjalan/sudah berhenti
-        }
-        try {
-            scanner.clear();
-        } catch {
-            // Abaikan jika elemen DOM sudah dilepas
+    const captureActiveStream = (container?: HTMLElement | null) => {
+        const root = container ?? readerRef.current ?? document.getElementById("reader");
+        const video = root?.querySelector("video");
+        if (video?.srcObject instanceof MediaStream) {
+            streamRef.current = video.srcObject;
         }
     };
 
-    const stopScan = async () => {
-        const scanner = scannerRef.current;
-        scannerRef.current = null;
-        await safeStopScanner(scanner);
-        if (mountedRef.current) setScanning(false);
+    const stopScan = () => {
+        scanSessionRef.current += 1;
+        opQueueRef.current = opQueueRef.current
+            .catch(() => {})
+            .then(async () => {
+                const scanner = scannerRef.current;
+                const stream = streamRef.current;
+                scannerRef.current = null;
+                streamRef.current = null;
+                await safeStopScanner(scanner, stream, readerRef.current);
+                if (mountedRef.current) setScanning(false);
+            });
+        return opQueueRef.current;
     };
 
     useEffect(() => {
         mountedRef.current = true;
+        const handlePageHide = () => {
+            scanSessionRef.current += 1;
+            const scanner = scannerRef.current;
+            const stream = streamRef.current;
+            scannerRef.current = null;
+            streamRef.current = null;
+            void safeStopScanner(scanner, stream, readerRef.current);
+        };
+        window.addEventListener("pagehide", handlePageHide);
+        window.addEventListener("beforeunload", handlePageHide);
         return () => {
             mountedRef.current = false;
+            scanSessionRef.current += 1;
+            window.removeEventListener("pagehide", handlePageHide);
+            window.removeEventListener("beforeunload", handlePageHide);
             if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
             if (audioCtxRef.current) {
                 const ctx = audioCtxRef.current;
                 audioCtxRef.current = null;
                 void ctx.close().catch(() => {});
             }
-            const scanner = scannerRef.current;
-            scannerRef.current = null;
-            void safeStopScanner(scanner);
+            opQueueRef.current = opQueueRef.current
+                .catch(() => {})
+                .then(async () => {
+                    const scanner = scannerRef.current;
+                    const stream = streamRef.current;
+                    scannerRef.current = null;
+                    streamRef.current = null;
+                    await safeStopScanner(scanner, stream, null);
+                });
         };
     }, []);
 
@@ -159,7 +230,7 @@ export default function QrView({
     const kirimPresensi = (kode: string) => {
         const trimmed = kode.trim();
         if (!trimmed) {
-            toast.error("QR Code atau NISN siswa kosong.");
+            toast.error("QR Code atau NIS siswa kosong.");
             return;
         }
         const kegiatan = selectedActivityRef.current;
@@ -204,48 +275,73 @@ export default function QrView({
         );
     };
 
-    const startScan = async () => {
-        if (scannerRef.current || startingRef.current) return;
-        const container = document.getElementById("reader");
-        if (!container) return;
-        startingRef.current = true;
-        setScanning(true);
-        let scanner: Html5Qrcode | null = null;
-        try {
-            scanner = new Html5Qrcode("reader");
-            scannerRef.current = scanner;
-            await scanner.start(
-                { facingMode: "environment" },
-                {
-                    fps: 10,
-                    qrbox: (viewfinderWidth, viewfinderHeight) => {
-                        const min = Math.min(viewfinderWidth, viewfinderHeight);
-                        const side = min >= 56 ? Math.floor(min * 0.9) : 50;
-                        return { width: side, height: side };
-                    },
-                },
-                (decodedText) => {
-                    if (scannerRef.current !== scanner || activeTabRef.current !== "scan") return;
-                    kirimPresensi(decodedText);
-                },
-                () => {},
-            );
-            if (!mountedRef.current || activeTabRef.current !== "scan") {
-                if (scannerRef.current === scanner) scannerRef.current = null;
-                await safeStopScanner(scanner);
-                if (mountedRef.current) setScanning(false);
-            }
-        } catch (err) {
-            await safeStopScanner(scanner);
-            if (scannerRef.current === scanner) scannerRef.current = null;
-            if (mountedRef.current && activeTabRef.current === "scan") {
-                console.error(err);
-                toast.error("Gagal mengakses kamera. Pastikan izin kamera aktif.");
-                setScanning(false);
-            }
-        } finally {
-            startingRef.current = false;
-        }
+    const startScan = () => {
+        const sessionId = ++scanSessionRef.current;
+        opQueueRef.current = opQueueRef.current
+            .catch(() => {})
+            .then(async () => {
+                if (
+                    scannerRef.current ||
+                    !mountedRef.current ||
+                    activeTabRef.current !== "scan" ||
+                    scanSessionRef.current !== sessionId
+                ) {
+                    return;
+                }
+                const container = readerRef.current ?? document.getElementById("reader");
+                if (!container) return;
+                setScanning(true);
+                let scanner: Html5Qrcode | null = null;
+                try {
+                    scanner = new Html5Qrcode("reader");
+                    scannerRef.current = scanner;
+                    await scanner.start(
+                        { facingMode: "environment" },
+                        {
+                            fps: 10,
+                            qrbox: (viewfinderWidth, viewfinderHeight) => {
+                                const min = Math.min(viewfinderWidth, viewfinderHeight);
+                                const side = min >= 56 ? Math.floor(min * 0.9) : 50;
+                                return { width: side, height: side };
+                            },
+                        },
+                        (decodedText) => {
+                            if (scannerRef.current !== scanner || activeTabRef.current !== "scan") return;
+                            kirimPresensi(decodedText);
+                        },
+                        () => {},
+                    );
+                    captureActiveStream(container);
+                    if (
+                        !mountedRef.current ||
+                        activeTabRef.current !== "scan" ||
+                        scanSessionRef.current !== sessionId
+                    ) {
+                        const stream = streamRef.current;
+                        if (scannerRef.current === scanner) scannerRef.current = null;
+                        streamRef.current = null;
+                        await safeStopScanner(scanner, stream, container);
+                        if (mountedRef.current) setScanning(false);
+                    }
+                } catch (err) {
+                    const isAbort = err instanceof Error && err.name === "AbortError";
+                    const stream = streamRef.current;
+                    if (scannerRef.current === scanner) scannerRef.current = null;
+                    streamRef.current = null;
+                    await safeStopScanner(scanner, stream, container);
+                    if (
+                        !isAbort &&
+                        mountedRef.current &&
+                        activeTabRef.current === "scan" &&
+                        scanSessionRef.current === sessionId
+                    ) {
+                        console.error(err);
+                        toast.error("Gagal mengakses kamera. Pastikan izin kamera aktif.");
+                        setScanning(false);
+                    }
+                }
+            });
+        return opQueueRef.current;
     };
 
     const startScanRef = useRef(startScan);
@@ -255,14 +351,17 @@ export default function QrView({
         stopScanRef.current = stopScan;
     });
 
-    // Otomatis buka kamera saat admin/guru masuk tab Scan QR, matikan saat pindah ke Input Manual
+    // Otomatis buka kamera saat admin/guru masuk tab Scan QR (jeda singkat mencegah race StrictMode),
+    // matikan bersih saat pindah ke Input Manual
     useEffect(() => {
         if (isSiswa) return;
         if (activeTab === "scan") {
-            void startScanRef.current();
-        } else {
-            void stopScanRef.current();
+            const timer = window.setTimeout(() => {
+                void startScanRef.current();
+            }, 120);
+            return () => window.clearTimeout(timer);
         }
+        void stopScanRef.current();
     }, [isSiswa, activeTab]);
 
     const kelasOptions = [...new Set(daftarSiswa.map((s) => s.kelas ?? "").filter(Boolean))].sort(
@@ -460,7 +559,7 @@ export default function QrView({
                                             {user.siswa?.nama_lengkap}
                                         </p>
                                         <p className="text-xs text-slate-500 mt-0.5">
-                                            NISN: {user.siswa?.nis}
+                                            NIS: {user.siswa?.nis}
                                             {user.siswa?.kelas ? ` • ${user.siswa.kelas}` : ""}
                                         </p>
                                     </div>
@@ -557,7 +656,7 @@ export default function QrView({
 
                                 {/* Viewport Kamera ala QRIS */}
                                 <div className="relative mx-auto w-full max-w-[300px] aspect-square rounded-3xl overflow-hidden bg-slate-950 shadow-2xl mb-4 ring-1 ring-violet-200/60">
-                                    <div id="reader" className="w-full h-full" />
+                                    <div id="reader" ref={readerRef} className="w-full h-full" />
 
                                     {/* Placeholder saat kamera mati */}
                                     {!scanning && (
@@ -695,14 +794,14 @@ export default function QrView({
                                             htmlFor="manual-nis"
                                             className="block text-[11px] font-medium text-slate-500 mb-1"
                                         >
-                                            Atau Ketik NISN
+                                            Atau Ketik NIS
                                         </label>
                                         <input
                                             id="manual-nis"
                                             type="text"
                                             value={manualNis}
                                             onChange={(e) => setManualNis(e.target.value)}
-                                            placeholder="Masukkan NISN siswa..."
+                                            placeholder="Masukkan NIS siswa..."
                                             className="w-full rounded-2xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-violet-100"
                                         />
                                     </div>
