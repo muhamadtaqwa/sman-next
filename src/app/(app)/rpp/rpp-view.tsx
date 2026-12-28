@@ -72,17 +72,17 @@ export default function RppView({
             put(`/rpp/${editData.id}`, {
                 onSuccess: () => {
                     closeModal();
-                    toast.success("Modul Ajar berhasil diupdate!");
+                    toast.success("Modul Ajar berhasil diperbarui!");
                 },
-                onError: () => toast.error("Gagal mengupdate Modul Ajar."),
+                onError: () => toast.error("Gagal memperbarui Modul Ajar."),
             });
         } else {
             post("/rpp", {
                 onSuccess: () => {
                     closeModal();
-                    toast.success("Modul Ajar berhasil diupload!");
+                    toast.success("Modul Ajar berhasil ditambahkan!");
                 },
-                onError: () => toast.error("Gagal mengupload Modul Ajar."),
+                onError: () => toast.error("Gagal menambahkan Modul Ajar."),
             });
         }
     };
@@ -109,7 +109,7 @@ export default function RppView({
                         onClick={openCreate}
                         className="bg-gradient-to-r from-brand to-brand-highlight text-white px-4 py-2 rounded-2xl text-sm font-semibold shadow-lg hover:scale-[1.02] hover:shadow-xl transition"
                     >
-                        + Upload Modul Ajar
+                        + Tambah
                     </button>
                 </div>
 
@@ -145,7 +145,7 @@ export default function RppView({
                     {filteredRpps.map((rpp) => (
                         <div
                             key={rpp.id}
-                            className="rounded-[30px] border border-violet-100 bg-white px-4 py-2.5 shadow-2xl"
+                            className="rounded-2xl border border-violet-100 bg-white px-4 py-2.5 shadow-2xl"
                         >
                             <div className="flex items-center justify-between mb-2">
                                 <span className="text-xs bg-brand/10 text-brand px-2.5 py-1 rounded-full font-medium">
@@ -211,9 +211,9 @@ export default function RppView({
                             className="absolute inset-0 bg-black/50"
                             onClick={closeModal}
                         ></div>
-                        <div className="relative bg-white rounded-[30px] shadow-2xl w-full max-w-md p-6 border border-violet-100">
+                        <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 border border-violet-100">
                             <h3 className="font-semibold text-lg mb-4">
-                                {editData ? "Edit" : "Upload"} Modul Ajar
+                                {editData ? "Edit" : "Tambah"} Modul Ajar
                             </h3>
                             <form onSubmit={submit} className="space-y-3">
                                 <input
@@ -297,7 +297,7 @@ export default function RppView({
                                         disabled={processing}
                                         className="flex-1 bg-gradient-to-r from-brand to-brand-highlight text-white py-2.5 rounded-2xl text-sm font-semibold shadow-lg transition disabled:opacity-50"
                                     >
-                                        {editData ? "Update" : "Upload"}
+                                        Simpan
                                     </button>
                                 </div>
                             </form>

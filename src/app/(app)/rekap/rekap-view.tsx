@@ -100,7 +100,7 @@ export default function RekapView({ rekap, totalSemua, totalLunas, totalBelum }:
 
                 {/* Grafik */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="rounded-[30px] border border-violet-100 bg-white px-4 py-2.5 shadow-2xl">
+                    <div className="rounded-2xl border border-violet-100 bg-white px-4 py-2.5 shadow-2xl">
                         <h3 className="text-sm font-bold text-slate-700 mb-2">
                             Total per Jenis
                         </h3>
@@ -148,7 +148,7 @@ export default function RekapView({ rekap, totalSemua, totalLunas, totalBelum }:
                         </div>
                     </div>
 
-                    <div className="rounded-[30px] border border-violet-100 bg-white px-4 py-2.5 shadow-2xl">
+                    <div className="rounded-2xl border border-violet-100 bg-white px-4 py-2.5 shadow-2xl">
                         <h3 className="text-sm font-bold text-slate-700 mb-2">
                             Lunas vs Belum
                         </h3>

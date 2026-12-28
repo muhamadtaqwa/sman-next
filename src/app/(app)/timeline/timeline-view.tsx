@@ -43,16 +43,16 @@ export default function TimelineView({ timeline, auth }: { timeline: Agenda[] } 
                 onSuccess: () => {
                     reset();
                     setShowForm(false);
-                    toast.success("Acara diupdate!");
+                    toast.success("Acara diperbarui!");
                 },
-                onError: (errs) => toast.error(formatError(errs, "Gagal mengupdate.")),
+                onError: (errs) => toast.error(formatError(errs, "Gagal memperbarui.")),
             });
         } else {
             post("/timeline", {
                 onSuccess: () => {
                     reset();
                     setShowForm(false);
-                    toast.success("Acara ditambah!");
+                    toast.success("Acara berhasil ditambahkan!");
                 },
                 onError: (errs) => toast.error(formatError(errs, "Gagal menambah.")),
             });
@@ -61,7 +61,7 @@ export default function TimelineView({ timeline, auth }: { timeline: Agenda[] } 
     const handleDelete = (id: string) => {
         if (confirm("Hapus acara?")) {
             router.delete(`/timeline/${id}`, {
-                onSuccess: () => toast.success("Acara dihapus!"),
+                onSuccess: () => toast.success("Acara berhasil dihapus!"),
                 onError: () => toast.error("Gagal menghapus."),
             });
         }
@@ -90,7 +90,7 @@ export default function TimelineView({ timeline, auth }: { timeline: Agenda[] } 
                             className="absolute inset-0 bg-black/50"
                             onClick={() => setShowForm(false)}
                         ></div>
-                        <div className="relative bg-white rounded-[30px] shadow-2xl w-full max-w-md p-8 border border-violet-100">
+                        <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 border border-violet-100">
                             <h3 className="font-semibold text-lg mb-4">
                                 {editId ? "Edit" : "Tambah"} Acara
                             </h3>
@@ -146,7 +146,7 @@ export default function TimelineView({ timeline, auth }: { timeline: Agenda[] } 
                                         disabled={processing}
                                         className="flex-1 bg-gradient-to-r from-brand to-brand-highlight text-white py-3 rounded-2xl text-sm font-semibold"
                                     >
-                                        {editId ? "Update" : "Simpan"}
+                                        Simpan
                                     </button>
                                 </div>
                             </form>

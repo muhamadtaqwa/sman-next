@@ -165,6 +165,21 @@ html.dark .hover\:bg-violet-50\/50:hover {
     background-color: rgba(109, 40, 217, 0.22) !important;
 }
 
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.14);
+}
+
+html.dark input:focus,
+html.dark select:focus,
+html.dark textarea:focus {
+    border-color: #a855f7 !important;
+    box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.24);
+}
+
 html.dark input,
 html.dark select,
 html.dark textarea {

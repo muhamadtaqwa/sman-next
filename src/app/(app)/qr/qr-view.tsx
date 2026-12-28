@@ -533,7 +533,7 @@ export default function QrView({
                 {/* ========== SISWA: Menampilkan QR Code Pribadi ========== */}
                 {isSiswa ? (
                     <div className="space-y-4">
-                        <div className="rounded-[30px] border border-violet-100 bg-white px-6 py-4 shadow-2xl">
+                        <div className="rounded-2xl border border-violet-100 bg-white px-6 py-4 shadow-2xl">
                             <h2 className="text-lg font-bold text-slate-800">
                                 QR Code Saya
                             </h2>
@@ -580,7 +580,7 @@ export default function QrView({
                             )}
                         </div>
 
-                        <div className="rounded-[30px] border border-violet-100 bg-white px-6 py-4 shadow-2xl text-left">
+                        <div className="rounded-2xl border border-violet-100 bg-white px-6 py-4 shadow-2xl text-left">
                             <h3 className="font-semibold text-sm text-slate-700 mb-3">
                                 Presensi Kegiatan Hari Ini
                             </h3>
@@ -651,7 +651,7 @@ export default function QrView({
                         </div>
 
                         {activeTab === "scan" ? (
-                            <div className="rounded-[30px] border border-violet-100 bg-white px-6 py-4 shadow-2xl">
+                            <div className="rounded-2xl border border-violet-100 bg-white px-6 py-4 shadow-2xl">
                                 {renderActivityControl()}
 
                                 {/* Viewport Kamera ala QRIS */}
@@ -727,7 +727,7 @@ export default function QrView({
                                 {renderLastResult()}
                             </div>
                         ) : (
-                            <div className="rounded-[30px] border border-violet-100 bg-white px-6 py-4 shadow-2xl">
+                            <div className="rounded-2xl border border-violet-100 bg-white px-6 py-4 shadow-2xl">
                                 {renderActivityControl()}
 
                                 <form onSubmit={handleManualSubmit} className="space-y-3 text-left">

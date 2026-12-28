@@ -90,7 +90,7 @@ export default function RekapSppView({ rekap, totalSemua, totalLunas, totalBelum
                     {sorted.map((s) => (
                         <div
                             key={s.nis}
-                            className="rounded-[30px] border border-violet-100 bg-white px-4 py-2.5 shadow-sm hover:shadow-md transition-all"
+                            className="rounded-2xl border border-violet-100 bg-white px-4 py-2.5 shadow-sm hover:shadow-md transition-all"
                         >
                             {/* Header card - perbaikan nama panjang */}
                             <div className="flex items-start justify-between mb-3 gap-2">

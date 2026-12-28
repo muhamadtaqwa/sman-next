@@ -108,16 +108,16 @@ export default function PembayaranView({ pembayaran, siswas, jenisPembayaran, fi
         if (editData) {
             router.put(`/pembayaran/${editData.id}`, finalData, {
                 onSuccess: () => {
-                    toast.success("Pembayaran diupdate!");
+                    toast.success("Pembayaran diperbarui!");
                     setShowModal(false);
                     setEditData(null);
                 },
-                onError: () => toast.error("Gagal mengupdate."),
+                onError: () => toast.error("Gagal memperbarui."),
             });
         } else {
             router.post("/pembayaran", finalData, {
                 onSuccess: () => {
-                    toast.success("Pembayaran ditambah!");
+                    toast.success("Pembayaran berhasil ditambahkan!");
                     setShowModal(false);
                 },
                 onError: () => toast.error("Gagal menambah."),
@@ -156,7 +156,7 @@ export default function PembayaranView({ pembayaran, siswas, jenisPembayaran, fi
         if (!deleteTarget) return;
         setDeletingId(deleteTarget.id);
         router.delete(`/pembayaran/${deleteTarget.id}`, {
-            onSuccess: () => toast.success("Pembayaran dihapus!"),
+            onSuccess: () => toast.success("Pembayaran berhasil dihapus!"),
             onError: () => toast.error("Gagal menghapus."),
             onFinish: () => {
                 setDeletingId(null);
@@ -235,7 +235,7 @@ export default function PembayaranView({ pembayaran, siswas, jenisPembayaran, fi
         setDeletingKategoriId(deleteKategoriTarget.id);
         router.delete(`/jenis-pembayaran/${deleteKategoriTarget.id}`, {
             onSuccess: () => {
-                toast.success("Kategori dihapus!");
+                toast.success("Kategori berhasil dihapus!");
                 setDeleteKategoriTarget(null);
                 setShowKategori(false);
             },
@@ -292,7 +292,7 @@ export default function PembayaranView({ pembayaran, siswas, jenisPembayaran, fi
                         placeholder="Cari NIS, nama siswa, atau pembayaran..."
                         value={search}
                         onChange={(e) => handleSearch(e.target.value)}
-                        className="w-full border border-slate-200 rounded-2xl px-5 py-3 text-sm focus:border-brand focus:ring-4 focus:ring-violet-100 outline-none"
+                        className="w-full border border-slate-200 rounded-2xl px-4 py-2.5 text-sm bg-white outline-none"
                     />
                 </div>
 
@@ -341,7 +341,7 @@ export default function PembayaranView({ pembayaran, siswas, jenisPembayaran, fi
                             className="absolute inset-0 bg-black/50"
                             onClick={() => setShowKategori(false)}
                         ></div>
-                        <div className="relative bg-white rounded-[30px] shadow-2xl w-full max-w-md p-6 border border-violet-100">
+                        <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 border border-violet-100">
                             <div className="flex items-center justify-between mb-4">
                                 <h3 className="font-semibold text-lg">
                                     Kategori Tagihan
@@ -423,7 +423,7 @@ export default function PembayaranView({ pembayaran, siswas, jenisPembayaran, fi
                             className="absolute inset-0 bg-black/50"
                             onClick={() => setShowGenerate(false)}
                         ></div>
-                        <div className="relative bg-white rounded-[30px] shadow-2xl w-full max-w-md p-6 border border-violet-100">
+                        <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 border border-violet-100">
                             <div className="flex items-center justify-between mb-4">
                                 <h3 className="font-semibold text-lg">
                                     Generate Tagihan
@@ -578,7 +578,7 @@ export default function PembayaranView({ pembayaran, siswas, jenisPembayaran, fi
                         return (
                             <div
                                 key={p.id}
-                                className="rounded-[30px] border border-violet-100 bg-white px-4 py-2.5 shadow-2xl"
+                                className="rounded-2xl border border-violet-100 bg-white px-4 py-2.5 shadow-2xl"
                             >
                                 <div className="flex items-center justify-between mb-2">
                                     <div className="flex items-center gap-2">
@@ -756,7 +756,7 @@ export default function PembayaranView({ pembayaran, siswas, jenisPembayaran, fi
                             className="absolute inset-0 bg-black/50"
                             onClick={closeModal}
                         ></div>
-                        <div className="relative bg-white rounded-[30px] shadow-2xl w-full max-w-md p-6 border border-violet-100">
+                        <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 border border-violet-100">
                             <div className="flex items-center justify-between mb-4">
                                 <h3 className="font-semibold text-lg">
                                     {editData ? "Edit" : "Tambah"} Pembayaran
@@ -893,7 +893,7 @@ export default function PembayaranView({ pembayaran, siswas, jenisPembayaran, fi
                                         disabled={processing}
                                         className="flex-1 bg-gradient-to-r from-brand to-brand-highlight text-white py-2.5 rounded-2xl text-sm font-semibold"
                                     >
-                                        {editData ? "Update" : "Simpan"}
+                                        Simpan
                                     </button>
                                 </div>
                             </form>
@@ -908,7 +908,7 @@ export default function PembayaranView({ pembayaran, siswas, jenisPembayaran, fi
                             className="absolute inset-0 bg-black/50"
                             onClick={() => setDeleteTarget(null)}
                         ></div>
-                        <div className="relative bg-white rounded-[30px] shadow-2xl w-full max-w-sm p-6 border border-violet-100 text-center">
+                        <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 border border-violet-100 text-center">
                             <h3 className="font-semibold text-lg">
                                 Hapus Pembayaran?
                             </h3>
@@ -941,7 +941,7 @@ export default function PembayaranView({ pembayaran, siswas, jenisPembayaran, fi
                             className="absolute inset-0 bg-black/50"
                             onClick={() => setDeleteKategoriTarget(null)}
                         ></div>
-                        <div className="relative bg-white rounded-[30px] shadow-2xl w-full max-w-sm p-6 border border-violet-100 text-center">
+                        <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 border border-violet-100 text-center">
                             <h3 className="font-semibold text-lg">
                                 Hapus Kategori?
                             </h3>

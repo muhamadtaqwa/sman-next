@@ -78,15 +78,15 @@ export default function GuruView({ gurus, auth }: { gurus: Teacher[] } & AuthPro
             put(`/guru/${editData.id}`, {
                 onSuccess: () => {
                     closeModal();
-                    toast.success("Guru berhasil diupdate!");
+                    toast.success("Guru berhasil diperbarui!");
                 },
-                onError: (errs) => toast.error(formatError(errs, "Gagal mengupdate guru.")),
+                onError: (errs) => toast.error(formatError(errs, "Gagal memperbarui guru.")),
             });
         } else {
             post("/guru", {
                 onSuccess: () => {
                     closeModal();
-                    toast.success("Guru berhasil ditambah!");
+                    toast.success("Guru berhasil ditambahkan!");
                 },
                 onError: (errs) => toast.error(formatError(errs, "Gagal menambah guru.")),
             });
@@ -140,7 +140,7 @@ export default function GuruView({ gurus, auth }: { gurus: Teacher[] } & AuthPro
                         placeholder="Cari nama, NIK, atau username..."
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
-                        className="w-full border border-slate-200 rounded-2xl px-5 py-3 text-sm focus:border-brand focus:ring-4 focus:ring-violet-100 outline-none"
+                        className="w-full border border-slate-200 rounded-2xl px-4 py-2.5 text-sm bg-white outline-none"
                     />
                 </div>
 
@@ -153,7 +153,7 @@ export default function GuruView({ gurus, auth }: { gurus: Teacher[] } & AuthPro
                     {filtered.map((u) => (
                         <div
                             key={u.id}
-                            className="rounded-[30px] border border-violet-100 bg-white px-4 py-2.5 shadow-2xl hover:shadow-xl transition-shadow"
+                            className="rounded-2xl border border-violet-100 bg-white px-4 py-2.5 shadow-2xl hover:shadow-xl transition-shadow"
                         >
                             <div className="flex items-center justify-between mb-2">
                                 <div className="flex items-center gap-2">
@@ -276,7 +276,7 @@ export default function GuruView({ gurus, auth }: { gurus: Teacher[] } & AuthPro
                                 className="fixed inset-0 bg-black/50"
                                 onClick={closeModal}
                             ></div>
-                            <div className="relative bg-white rounded-[30px] shadow-2xl w-full max-w-sm md:max-w-2xl p-6 border border-violet-100 my-4">
+                            <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-sm md:max-w-2xl p-6 border border-violet-100 my-4">
                                 <h3 className="font-semibold text-lg mb-4">
                                     {editData ? "Edit" : "Tambah"} Guru
                                 </h3>
@@ -503,7 +503,7 @@ export default function GuruView({ gurus, auth }: { gurus: Teacher[] } & AuthPro
                                             disabled={processing}
                                             className="flex-1 bg-gradient-to-r from-brand to-brand-highlight text-white py-2.5 rounded-2xl text-sm font-semibold shadow-lg transition disabled:opacity-50"
                                         >
-                                            {editData ? "Update" : "Simpan"}
+                                            Simpan
                                         </button>
                                     </div>
                                 </form>

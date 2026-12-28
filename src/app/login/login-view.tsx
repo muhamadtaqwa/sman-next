@@ -100,7 +100,7 @@ export default function Login() {
                             </p>
                         </div>
 
-                        <div className="rounded-[30px] border border-violet-100 bg-white p-8 shadow-2xl">
+                        <div className="rounded-2xl border border-violet-100 bg-white p-8 shadow-2xl">
                             <h2 className="mb-6 text-center text-2xl font-bold text-slate-700">
                                 Selamat Datang
                             </h2>
@@ -244,7 +244,7 @@ export default function Login() {
                         initial={{ opacity: 0, scale: 0.94, y: 8 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         transition={{ duration: 0.2, ease: smoothEase }}
-                        className="relative bg-white rounded-[30px] shadow-2xl w-full max-w-sm p-8 border border-violet-100 text-center"
+                        className="relative bg-white rounded-2xl shadow-2xl w-full max-w-sm p-8 border border-violet-100 text-center"
                     >
                         <h3 className="font-semibold text-lg">
                             Lupa Password?

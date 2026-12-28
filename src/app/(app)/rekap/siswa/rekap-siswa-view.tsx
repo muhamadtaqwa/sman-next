@@ -108,7 +108,7 @@ export default function RekapSiswaView({ siswas, filters }: StudentListProps) {
                     placeholder="Cari nama atau NIS..."
                     value={search}
                     onChange={(e) => handleSearch(e.target.value)}
-                    className="w-full border border-slate-200 rounded-2xl px-5 py-3 text-sm focus:border-brand focus:ring-4 focus:ring-violet-100 outline-none mb-4"
+                    className="w-full border border-slate-200 rounded-2xl px-4 py-2.5 text-sm bg-white outline-none mb-4"
                 />
 
                 {/* 2 Kolom di desktop */}
@@ -184,7 +184,7 @@ export default function RekapSiswaView({ siswas, filters }: StudentListProps) {
                             className="absolute inset-0 bg-black/50"
                             onClick={() => setShowPopup(false)}
                         ></div>
-                        <div className="relative bg-white rounded-[30px] shadow-2xl w-full max-w-md p-6 border border-violet-100 max-h-[80vh] overflow-y-auto">
+                        <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 border border-violet-100 max-h-[80vh] overflow-y-auto">
                             {loading ? (
                                 <p className="text-center text-slate-400 py-8">
                                     Memuat...

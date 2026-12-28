@@ -157,9 +157,9 @@ export default function ProfilView({ auth }: AuthProps) {
         put("/profil", {
             onSuccess: () => {
                 setShowModal(false);
-                toast.success("Profil berhasil diupdate!");
+                toast.success("Profil berhasil diperbarui!");
             },
-            onError: () => toast.error("Gagal mengupdate profil."),
+            onError: () => toast.error("Gagal memperbarui profil."),
         });
     };
 
@@ -425,7 +425,7 @@ export default function ProfilView({ auth }: AuthProps) {
                                             placeholder="Masukkan password baru"
                                             value={selfPassword}
                                             onChange={(e) => setSelfPassword(e.target.value)}
-                                            className="w-full border border-slate-200 rounded-xl pl-3.5 pr-10 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-violet-100"
+                                            className="w-full border border-slate-200 rounded-2xl pl-4 pr-10 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-violet-100"
                                             required
                                         />
                                         <button
@@ -479,7 +479,7 @@ export default function ProfilView({ auth }: AuthProps) {
                                             onChange={(e) =>
                                                 passwordForm.setData("username", e.target.value)
                                             }
-                                            className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-violet-100"
+                                            className="w-full border border-slate-200 rounded-2xl px-4 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-violet-100"
                                             required
                                         />
                                     </div>
@@ -502,7 +502,7 @@ export default function ProfilView({ auth }: AuthProps) {
                                                         e.target.value,
                                                     )
                                                 }
-                                                className="w-full border border-slate-200 rounded-xl pl-3.5 pr-10 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-violet-100"
+                                                className="w-full border border-slate-200 rounded-2xl pl-4 pr-10 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-violet-100"
                                                 required
                                             />
                                             <button
