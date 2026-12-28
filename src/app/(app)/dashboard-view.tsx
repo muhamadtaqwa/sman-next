@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { FadeUp } from "@/components/motion";
 import { useAppRouter } from "@/lib/api-client";
+import { orderedActivities } from "@/lib/attendance-activities";
 import {
     BarChart,
     Bar,
@@ -105,12 +106,15 @@ export default function DashboardView({
     rekapKelasHariIni = [],
     aktivitas,
     presensiSiswa,
+    presensiSiswaTerlambat = [],
+    ringkasanSiswa,
     grafikPresensi,
     grafikPresensiSiswaUser,
     grafikSiswaAdmin,
 }: DashboardProps & AuthProps) {
     const router = useAppRouter();
     const user = auth.user;
+    const kegiatanOptions = orderedActivities();
     const [tingkatTab, setTingkatTab] = useState<"Semua" | "X" | "XI" | "XII">("Semua");
     const [sortLowest, setSortLowest] = useState(true);
 
@@ -464,7 +468,7 @@ export default function DashboardView({
                 {/* ========== SISWA ========== */}
                 {user.role === "siswa" && (
                     <>
-                        <div className="grid grid-cols-2 gap-2">
+                        <FadeUp delay={0.05} className="grid grid-cols-2 gap-2">
                             <div className="rounded-2xl border border-violet-100 bg-white px-3 py-2 shadow-sm">
                                 <p className="text-[11px] text-slate-400">
                                     NISN
@@ -477,25 +481,63 @@ export default function DashboardView({
                                 <p className="text-[11px] text-slate-400">
                                     Status
                                 </p>
-                                <p className="mt-1 text-lg font-bold text-emerald-500">
+                                <p className="mt-1 text-lg font-bold text-emerald-600 dark:text-emerald-400">
                                     {user.siswa?.status
                                         ?.charAt(0)
                                         .toUpperCase() +
                                         user.siswa?.status?.slice(1)}
                                 </p>
                             </div>
-                        </div>
+                        </FadeUp>
 
-                        <div className="rounded-2xl border border-violet-100 bg-white px-4 py-2.5 shadow-sm">
-                            <h2 className="text-sm font-bold text-slate-700 mb-3">
-                                Presensi Bulan Ini
-                            </h2>
-                            <CalendarPresensi data={presensiSiswa || []} serverDate={serverDate} />
-                        </div>
+                        <FadeUp delay={0.08} className="rounded-2xl border border-violet-100 bg-white px-4 py-2.5 shadow-sm">
+                            <label
+                                htmlFor="filter-kegiatan-siswa"
+                                className="block text-[11px] font-semibold text-slate-500 mb-1.5"
+                            >
+                                Filter Kegiatan
+                            </label>
+                            <select
+                                id="filter-kegiatan-siswa"
+                                value={filter.kegiatan}
+                                onChange={(e) => updateFilter({ kegiatan: e.target.value })}
+                                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 outline-none focus:border-brand"
+                            >
+                                {kegiatanOptions.map((item) => (
+                                    <option key={item.code} value={item.code}>
+                                        {item.label}
+                                    </option>
+                                ))}
+                            </select>
+                        </FadeUp>
 
-                        <div className="rounded-2xl border border-violet-100 bg-white px-4 py-2.5 shadow-sm">
+                        <FadeUp delay={0.12} className="rounded-2xl border border-violet-100 bg-white px-4 py-2.5 shadow-sm">
+                            <div className="flex items-center justify-between gap-2 mb-3">
+                                <h2 className="text-sm font-bold text-slate-700">
+                                    {filter.kegiatanLabel} Bulan Ini
+                                </h2>
+                                <div className="flex items-center gap-1.5 text-[11px] font-semibold tabular-nums shrink-0">
+                                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-700 dark:text-emerald-400">
+                                        {ringkasanSiswa?.hadirBulanIni ?? 0} hadir
+                                    </span>
+                                    {filter.hasLate && (ringkasanSiswa?.terlambatBulanIni ?? 0) > 0 && (
+                                        <span className="rounded-full bg-amber-50 px-2 py-0.5 text-amber-700 dark:text-amber-400">
+                                            {ringkasanSiswa.terlambatBulanIni} telat
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
+                            <CalendarPresensi
+                                data={presensiSiswa || []}
+                                lateDates={presensiSiswaTerlambat}
+                                showLate={filter.hasLate}
+                                serverDate={serverDate}
+                            />
+                        </FadeUp>
+
+                        <FadeUp delay={0.16} className="rounded-2xl border border-violet-100 bg-white px-4 py-2.5 shadow-sm">
                             <h2 className="text-sm font-bold text-slate-700 mb-2">
-                                Presensi Minggu Ini
+                                Grafik {filter.kegiatanLabel} Minggu Ini
                             </h2>
                             <ResponsiveContainer width="100%" height={200}>
                                 <BarChart data={grafikPresensiSiswaUser}>
@@ -506,30 +548,33 @@ export default function DashboardView({
                                     <XAxis
                                         dataKey="hari"
                                         tick={{ fontSize: 11 }}
+                                        tickFormatter={(h) => String(h).slice(0, 3)}
                                     />
                                     <Tooltip />
                                     <Legend
-                            wrapperStyle={{ fontSize: "11px" }}
-                            iconSize={9}
-                            formatter={(value) => (
-                                <span style={{ fontSize: "11px", lineHeight: 1 }}>
-                                    {value}
-                                </span>
-                            )}
-                        />
+                                        wrapperStyle={{ fontSize: "11px" }}
+                                        iconSize={9}
+                                        formatter={(value) => (
+                                            <span style={{ fontSize: "11px", lineHeight: 1 }}>
+                                                {value}
+                                            </span>
+                                        )}
+                                    />
                                     <Bar
                                         dataKey="hadir"
+                                        name="Hadir"
                                         fill="#10b981"
                                         radius={[4, 4, 0, 0]}
                                     />
                                     <Bar
                                         dataKey="tidak"
+                                        name="Belum"
                                         fill="#ef4444"
                                         radius={[4, 4, 0, 0]}
                                     />
                                 </BarChart>
                             </ResponsiveContainer>
-                        </div>
+                        </FadeUp>
                     </>
                 )}
             </div>
@@ -537,7 +582,17 @@ export default function DashboardView({
     );
 }
 
-function CalendarPresensi({ data, serverDate }: { data: string[]; serverDate: string }) {
+function CalendarPresensi({
+    data,
+    lateDates = [],
+    showLate = false,
+    serverDate,
+}: {
+    data: string[];
+    lateDates?: string[];
+    showLate?: boolean;
+    serverDate: string;
+}) {
     const [yearStr, monthStr, dayStr] = serverDate.split("-");
     const tahun = Number(yearStr);
     const bulan = Number(monthStr) - 1;
@@ -582,17 +637,42 @@ function CalendarPresensi({ data, serverDate }: { data: string[]; serverDate: st
                 {days.map((day, i) => {
                     if (!day) return <div key={i}></div>;
                     const tglStr = `${tahun}-${String(bulan + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+                    const terlambat = showLate && lateDates.includes(tglStr);
                     const hadir = data.includes(tglStr);
                     const isFuture = day > todayDate;
                     return (
                         <div
                             key={i}
-                            className={`h-9 rounded-lg flex items-center justify-center text-xs font-medium ${hadir ? "bg-emerald-500 text-white" : isFuture ? "bg-white text-slate-300" : "bg-slate-100 text-slate-400"}`}
+                            className={`h-9 rounded-lg flex items-center justify-center text-xs font-medium ${
+                                terlambat
+                                    ? "bg-amber-500 text-white"
+                                    : hadir
+                                      ? "bg-emerald-500 text-white"
+                                      : isFuture
+                                        ? "bg-white text-slate-300"
+                                        : "bg-slate-100 text-slate-400"
+                            }`}
                         >
                             {day}
                         </div>
                     );
                 })}
+            </div>
+            <div className="mt-2.5 flex items-center justify-center gap-3 text-[11px] text-slate-500">
+                <span className="inline-flex items-center gap-1">
+                    <span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" />
+                    Hadir
+                </span>
+                {showLate && (
+                    <span className="inline-flex items-center gap-1">
+                        <span className="h-2.5 w-2.5 rounded-sm bg-amber-500" />
+                        Terlambat
+                    </span>
+                )}
+                <span className="inline-flex items-center gap-1">
+                    <span className="h-2.5 w-2.5 rounded-sm bg-slate-200" />
+                    Belum
+                </span>
             </div>
         </div>
     );

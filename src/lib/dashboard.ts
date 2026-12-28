@@ -45,11 +45,11 @@ export async function dashboard(actor: Actor, query: Record<string, string> = {}
 
   const [
     siswaTotalRows,
-    siswaCountOnly,
+    siswaSummaryOnlyRows,
     userAktif,
     totalUser,
     loginStatsRows,
-    monthlyStudent,
+    personalStudentRows,
     payments,
     logins,
     todayByActivityRows,
@@ -65,7 +65,12 @@ export async function dashboard(actor: Actor, query: Record<string, string> = {}
       WHERE status = 'aktif'
       GROUP BY COALESCE(kelas, '')
     ` : [],
-    staff ? 0 : db.siswa.count({ where: { status: "aktif" } }),
+    staff ? [] : db.$queryRaw<Array<{ total: bigint | number | string; putri: bigint | number | string }>>`
+      SELECT COUNT(*) AS total,
+             COALESCE(SUM(CASE WHEN jenis_kelamin = 'perempuan' THEN 1 ELSE 0 END), 0) AS putri
+      FROM siswas
+      WHERE status = 'aktif'
+    `,
     staff ? db.nextSession.count({ where: {
       last_activity: { gte: new Date(Date.now() - 300_000) }, expires_at: { gt: new Date() },
     } }) : 0,
@@ -76,7 +81,8 @@ export async function dashboard(actor: Actor, query: Record<string, string> = {}
       FROM logins
     ` : [],
     actor.siswa ? db.presensiSiswa.findMany({
-      where: { nis: actor.siswa.nis, tanggal: month, kegiatan: "kehadiran" }, select: { tanggal: true },
+      where: { nis: actor.siswa.nis, tanggal: month, kegiatan: selectedKegiatan },
+      select: { tanggal: true, status: true },
     }) : [],
     admin ? db.pembayaran.findMany({
       take: 10, orderBy: { created_at: "desc" },
@@ -116,7 +122,7 @@ export async function dashboard(actor: Actor, query: Record<string, string> = {}
       INNER JOIN siswas s ON s.nis = p.nis
       WHERE p.tanggal >= ${dateString(week.gte)}
         AND p.tanggal < ${dateString(week.lt)}
-        AND p.kegiatan = ${staff ? selectedKegiatan : "kehadiran"}
+        AND p.kegiatan = ${selectedKegiatan}
         AND s.status = 'aktif'
         ${staff ? classSqlCondition(selectedKelas) : Prisma.empty}
       GROUP BY p.tanggal
@@ -125,9 +131,11 @@ export async function dashboard(actor: Actor, query: Record<string, string> = {}
 
   const totalSiswa = staff
     ? siswaTotalRows.reduce((sum, row) => sum + Number(row.total), 0)
-    : siswaCountOnly;
+    : Number(siswaSummaryOnlyRows[0]?.total ?? 0);
   const siswaPutra = siswaTotalRows.reduce((sum, row) => sum + Number(row.putra), 0);
-  const siswaPutri = siswaTotalRows.reduce((sum, row) => sum + Number(row.putri), 0);
+  const siswaPutri = staff
+    ? siswaTotalRows.reduce((sum, row) => sum + Number(row.putri), 0)
+    : Number(siswaSummaryOnlyRows[0]?.putri ?? 0);
   const classTotalsRows = siswaTotalRows.filter((row) => row.kelas !== "");
   const kunjunganHariIni = Number(loginStatsRows[0]?.today ?? 0);
   const totalKunjungan = Number(loginStatsRows[0]?.total ?? 0);
@@ -221,6 +229,16 @@ export async function dashboard(actor: Actor, query: Record<string, string> = {}
   const kehadiranToday = activityCountMap.get("kehadiran") ?? { hadir: 0, terlambat: 0 };
   const selectedActivityMeta = getActivity(selectedKegiatan);
 
+  const personalPresentMonth = new Set<string>();
+  const personalLateMonth = new Set<string>();
+  for (const row of personalStudentRows) {
+    const key = dateString(row.tanggal);
+    personalPresentMonth.add(key);
+    if (selectedActivityMeta.hasLate && row.status === "terlambat") {
+      personalLateMonth.add(key);
+    }
+  }
+
   const names = payments.length ? await db.siswa.findMany({
     where: { nis: { in: payments.map((row) => row.nis) } },
     select: { nis: true, nama_lengkap: true },
@@ -271,7 +289,12 @@ export async function dashboard(actor: Actor, query: Record<string, string> = {}
     rekapKegiatanHariIni,
     rekapKelasHariIni,
     aktivitas,
-    presensiSiswa: monthlyStudent.map((row) => dateString(row.tanggal)),
+    presensiSiswa: [...personalPresentMonth],
+    presensiSiswaTerlambat: [...personalLateMonth],
+    ringkasanSiswa: {
+      hadirBulanIni: personalPresentMonth.size,
+      terlambatBulanIni: personalLateMonth.size,
+    },
     grafikPresensiSiswaUser: actor.role === "siswa" ? studentGraph : [],
     grafikPresensi: actor.role === "guru" ? studentGraph : [],
     grafikSiswaAdmin: admin ? studentGraph : [],
