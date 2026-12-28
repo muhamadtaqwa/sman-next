@@ -26,6 +26,7 @@ import {
 import { useAppRouter } from "@/lib/api-client";
 import { m } from "framer-motion";
 import { PageTransition } from "@/components/motion";
+import { PwaInstallBanner } from "@/components/pwa-install-banner";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 type ShellRole = "admin" | "guru" | "siswa";
@@ -220,6 +221,7 @@ export function AppShell({ role, children }: { role: ShellRole; children: ReactN
         <NavProgressBar />
       </Suspense>
       <Toaster position="top-right" />
+      <PwaInstallBanner />
 
       {/* Header Mobile */}
       <header className="bg-gradient-to-r from-brand to-brand-highlight sticky top-0 z-30 shadow-lg md:hidden">
