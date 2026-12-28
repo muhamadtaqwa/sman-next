@@ -2,7 +2,7 @@ import { z } from "zod";
 import { getActivity, resolveStudentActivity } from "./attendance-activities";
 import type { Actor } from "./auth";
 import { getDb } from "./db";
-import { allow, dateString, HttpError, id, jakarta, optional, parse, sqlDate, text, time } from "./validation";
+import { allow, HttpError, id, jakarta, optional, parse, sqlDate, text, time } from "./validation";
 
 const distance = optional(z.coerce.number().min(0).max(99_999_999.99));
 const qrCode = optional(text(255));
@@ -63,11 +63,9 @@ export async function attendanceAction(actor: Actor, segment: string | undefined
   }
 
   if (method === "DELETE" && segment && !sub) {
+    allow(actor, "admin");
     const attendanceId = parse(id, segment);
-    const row = await db.presensiSiswa.findUniqueOrThrow({ where: { id: attendanceId } });
-    if (actor.role === "guru" && dateString(row.tanggal) !== now.date) {
-      throw new HttpError(403, "Hanya presensi hari ini yang dapat dibatalkan.");
-    }
+    await db.presensiSiswa.findUniqueOrThrow({ where: { id: attendanceId } });
     await db.presensiSiswa.delete({ where: { id: attendanceId } });
     return "Presensi siswa dibatalkan.";
   }

@@ -529,11 +529,11 @@ export default function QrView({
 
     return (
         <>
-            <div className="max-w-md mx-auto text-center">
+            <div className={`${isSiswa ? "max-w-4xl" : "max-w-md"} mx-auto text-center`}>
                 {/* ========== SISWA: Menampilkan QR Code Pribadi ========== */}
                 {isSiswa ? (
-                    <div className="space-y-4">
-                        <div className="rounded-2xl border border-violet-100 bg-white px-6 py-4 shadow-2xl">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+                        <div className="rounded-2xl border border-violet-100 bg-white px-6 py-4 shadow-sm flex flex-col items-center justify-center">
                             <h2 className="text-lg font-bold text-slate-800">
                                 QR Code Saya
                             </h2>
@@ -580,7 +580,7 @@ export default function QrView({
                             )}
                         </div>
 
-                        <div className="rounded-2xl border border-violet-100 bg-white px-6 py-4 shadow-2xl text-left">
+                        <div className="rounded-2xl border border-violet-100 bg-white px-6 py-4 shadow-sm text-left flex flex-col">
                             <h3 className="font-semibold text-sm text-slate-700 mb-3">
                                 Presensi Kegiatan Hari Ini
                             </h3>
@@ -606,8 +606,8 @@ export default function QrView({
                                                         <span
                                                             className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${
                                                                 row.status === "terlambat"
-                                                                    ? "bg-red-50 text-red-500"
-                                                                    : "bg-emerald-50 text-emerald-600"
+                                                                    ? "bg-amber-50 text-amber-600 dark:text-amber-400"
+                                                                    : "bg-emerald-50 text-emerald-600 dark:text-emerald-400"
                                                             }`}
                                                         >
                                                             {row.status === "terlambat"
