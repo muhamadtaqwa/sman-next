@@ -103,6 +103,7 @@ model Siswa {
   @@index([user_id], map: "siswas_user_id_foreign")
   @@index([status, jenis_kelamin], map: "siswas_status_gender_idx")
   @@index([nama_lengkap], map: "siswas_nama_lengkap_idx")
+  @@index([qr_code], map: "siswas_qr_code_idx")
   @@map("siswas")
 }
 

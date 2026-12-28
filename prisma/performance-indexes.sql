@@ -3,6 +3,7 @@
 
 CREATE INDEX siswas_status_gender_idx ON siswas (status, jenis_kelamin);
 CREATE INDEX siswas_nama_lengkap_idx ON siswas (nama_lengkap);
+CREATE INDEX siswas_qr_code_idx ON siswas (qr_code);
 
 CREATE INDEX pembayaran_nis_idx ON pembayaran (nis);
 CREATE INDEX pembayaran_jenis_idx ON pembayaran (jenis);
