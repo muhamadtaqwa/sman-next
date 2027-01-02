@@ -26,7 +26,7 @@ import {
 import { useAppRouter } from "@/lib/api-client";
 import { m } from "framer-motion";
 import { PageTransition } from "@/components/motion";
-import { PwaInstallBanner } from "@/components/pwa-install-banner";
+import { PwaInstallBanner, PwaInstallSidebarButton } from "@/components/pwa-install-banner";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 type ShellRole = "admin" | "guru" | "siswa";
@@ -279,6 +279,7 @@ export function AppShell({ role, children }: { role: ShellRole; children: ReactN
                 ))}
               </div>
             ))}
+            <PwaInstallSidebarButton onAfterClick={() => setSidebarOpen(false)} />
             <ThemeToggle variant="sidebar" />
             <button
               onClick={handleLogout}
@@ -326,6 +327,7 @@ export function AppShell({ role, children }: { role: ShellRole; children: ReactN
               ))}
             </div>
           ))}
+          <PwaInstallSidebarButton collapsed={sidebarCollapsed} />
           <ThemeToggle variant="sidebar" collapsed={sidebarCollapsed} />
           <button
             onClick={handleLogout}

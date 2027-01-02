@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { m } from "framer-motion";
 import { Download, Share, X } from "lucide-react";
+import toast from "react-hot-toast";
 import { smoothEase } from "@/components/motion";
 
 const DISMISS_KEY = "sman:pwa-dismissed";
@@ -14,6 +15,26 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
+type PwaState = {
+  deferredPrompt: BeforeInstallPromptEvent | null;
+  iosSafari: boolean;
+  installed: boolean;
+  bannerDismissed: boolean;
+};
+
+let state: PwaState = {
+  deferredPrompt: null,
+  iosSafari: false,
+  installed: false,
+  bannerDismissed: false,
+};
+let initialized = false;
+const listeners = new Set<() => void>();
+
+function emit() {
+  for (const listener of listeners) listener();
+}
+
 function isStandaloneMode() {
   return (
     window.matchMedia("(display-mode: standalone)").matches ||
@@ -21,7 +42,7 @@ function isStandaloneMode() {
   );
 }
 
-function isIosSafari() {
+function detectIosSafari() {
   const ua = navigator.userAgent;
   const isIos = /iPad|iPhone|iPod/.test(ua);
   const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
@@ -38,60 +59,133 @@ function isDismissed() {
   }
 }
 
-export function PwaInstallBanner() {
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [showIosHint, setShowIosHint] = useState(false);
+function initPwaListeners() {
+  if (initialized || typeof window === "undefined") return;
+  initialized = true;
+
+  state = {
+    ...state,
+    installed: isStandaloneMode(),
+    iosSafari: !isStandaloneMode() && detectIosSafari(),
+    bannerDismissed: isDismissed(),
+  };
+
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    state = {
+      ...state,
+      deferredPrompt: event as BeforeInstallPromptEvent,
+      installed: false,
+    };
+    emit();
+  });
+
+  window.addEventListener("appinstalled", () => {
+    state = {
+      ...state,
+      deferredPrompt: null,
+      iosSafari: false,
+      installed: true,
+    };
+    emit();
+  });
+}
+
+function usePwaInstall() {
+  const [snapshot, setSnapshot] = useState<PwaState>({
+    deferredPrompt: null,
+    iosSafari: false,
+    installed: false,
+    bannerDismissed: true,
+  });
 
   useEffect(() => {
-    if (isStandaloneMode() || isDismissed()) return;
-
-    const handleBeforeInstall = (event: Event) => {
-      event.preventDefault();
-      setDeferredPrompt(event as BeforeInstallPromptEvent);
-    };
-
-    const handleInstalled = () => {
-      setDeferredPrompt(null);
-      setShowIosHint(false);
-    };
-
-    window.addEventListener("beforeinstallprompt", handleBeforeInstall);
-    window.addEventListener("appinstalled", handleInstalled);
-
-    let iosTimer: number | undefined;
-    if (isIosSafari()) {
-      iosTimer = window.setTimeout(() => setShowIosHint(true), 1200);
-    }
-
+    initPwaListeners();
+    const sync = () => setSnapshot(state);
+    listeners.add(sync);
+    const timer = window.setTimeout(sync, 0);
     return () => {
-      window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
-      window.removeEventListener("appinstalled", handleInstalled);
-      if (iosTimer) window.clearTimeout(iosTimer);
+      window.clearTimeout(timer);
+      listeners.delete(sync);
     };
   }, []);
 
-  const dismiss = () => {
+  const dismissBanner = () => {
     try {
       localStorage.setItem(DISMISS_KEY, String(Date.now()));
     } catch {
       // Abaikan jika storage diblokir
     }
-    setDeferredPrompt(null);
-    setShowIosHint(false);
+    state = { ...state, bannerDismissed: true };
+    emit();
   };
 
-  const handleInstall = async () => {
-    if (!deferredPrompt) return;
-    await deferredPrompt.prompt();
-    const choice = await deferredPrompt.userChoice;
-    if (choice.outcome === "accepted") {
-      setDeferredPrompt(null);
-    } else {
-      dismiss();
+  const triggerInstall = async () => {
+    if (state.deferredPrompt) {
+      const promptEvent = state.deferredPrompt;
+      state = { ...state, deferredPrompt: null };
+      emit();
+      try {
+        await promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        if (choice.outcome === "accepted") {
+          state = { ...state, installed: true };
+          emit();
+        } else {
+          dismissBanner();
+        }
+      } catch {
+        // Abaikan jika event prompt sudah tidak berlaku
+      }
+      return;
+    }
+    if (state.iosSafari) {
+      toast("Ketuk ikon Share di browser, lalu pilih Tambah ke Layar Utama.");
     }
   };
 
-  if (!deferredPrompt && !showIosHint) return null;
+  return {
+    ...snapshot,
+    canInstall: !snapshot.installed && (Boolean(snapshot.deferredPrompt) || snapshot.iosSafari),
+    dismissBanner,
+    triggerInstall,
+  };
+}
+
+export function PwaInstallSidebarButton({
+  collapsed = false,
+  onAfterClick,
+}: {
+  collapsed?: boolean;
+  onAfterClick?: () => void;
+}) {
+  const { canInstall, triggerInstall } = usePwaInstall();
+
+  if (!canInstall) return null;
+
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        onAfterClick?.();
+        void triggerInstall();
+      }}
+      title={collapsed ? "Install Aplikasi" : undefined}
+      className={`w-full text-slate-600 text-sm font-medium hover:bg-brand/5 hover:text-brand rounded-xl px-3 py-1.5 transition-colors flex items-center gap-3 ${
+        collapsed ? "justify-center" : "text-left"
+      }`}
+    >
+      <Download className="w-4 h-4 shrink-0 text-brand" />
+      {!collapsed && <span>Install Aplikasi</span>}
+    </button>
+  );
+}
+
+export function PwaInstallBanner() {
+  const { deferredPrompt, iosSafari, installed, bannerDismissed, dismissBanner, triggerInstall } =
+    usePwaInstall();
+
+  if (installed || bannerDismissed || (!deferredPrompt && !iosSafari)) return null;
 
   return (
     <m.div
@@ -127,7 +221,7 @@ export function PwaInstallBanner() {
         </div>
         <button
           type="button"
-          onClick={dismiss}
+          onClick={dismissBanner}
           aria-label="Tutup ajakan install"
           className="text-slate-400 hover:text-slate-600 p-1 rounded-full shrink-0"
         >
@@ -138,14 +232,14 @@ export function PwaInstallBanner() {
         <div className="mt-2.5 flex items-center justify-end gap-2">
           <button
             type="button"
-            onClick={dismiss}
+            onClick={dismissBanner}
             className="rounded-xl px-3 py-1.5 text-xs font-medium text-slate-500 hover:bg-slate-100 transition"
           >
             Nanti
           </button>
           <button
             type="button"
-            onClick={handleInstall}
+            onClick={() => void triggerInstall()}
             className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-brand to-brand-highlight px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:opacity-95 transition"
           >
             <Download className="w-3.5 h-3.5" />
